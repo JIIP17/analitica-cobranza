@@ -1,0 +1,92 @@
+{
+ "nota": "Rutas y ajustes de la página. Se puede editar con el Bloc de notas (respetar comillas y comas).",
+ "pagos_cuarentena": [
+  360622
+ ],
+ "carteras": {
+  "57": {
+   "nombre": "Cartera_A (57)",
+   "tipo": "cartera_a",
+   "patron": "57-Cartera_A",
+   "foto": "telefono_manejo.csv",
+   "raiz": "C:\\Users\\usuario\\OneDrive - EMPRESA_SAC\\BD_HISTORICO_Cartera_A\\ESTRATEGIA_DIARIA",
+   "cache_previo": "C:\\Users\\usuario\\OneDrive - EMPRESA_SAC\\BD_HISTORICO_Cartera_A\\_Analisis_Evolucion_Cuadrantes\\cache",
+   "vlab": {
+    "simple": "puntaje simple (modelo en sombra)",
+    "xgb": "modelo XGBoost"
+   },
+   "version": "xgb",
+   "meses": {
+    "2026-10": {
+     "base": "2210",
+     "versiones": [
+      [
+       "0110",
+       "simple"
+      ],
+      [
+       "2210",
+       "xgb"
+      ]
+     ],
+     "eventos": {
+      "2110_2210": "Cambio de orden: puntaje simple → modelo XGBoost"
+     }
+    }
+   },
+   "fuente": "noche"
+  },
+  "19": {
+   "nombre": "Cartera_C (19)",
+   "tipo": "cartera_c",
+   "patron": "19-Cartera_C Masiva",
+   "foto": "telefono_manejo_scoring_tel.csv",
+   "raiz": "C:\\Users\\usuario\\OneDrive - EMPRESA_SAC\\BD_HISTORICO_Cartera_C",
+   "cache_previo": "C:\\Users\\usuario\\OneDrive - EMPRESA_SAC\\BD_HISTORICO_Cartera_C\\_Analisis_Evolucion_Cuadrantes\\cache",
+   "vlab": {
+    "v1": "motor v1",
+    "v2.1": "motor v2.1 · tope de 20 mil en P1",
+    "v2.2": "motor v2.2 · montos corregidos, P4 “Cobertura Básica”"
+   },
+   "meses": {
+    "2026-10": {
+     "base": "0310",
+     "eventos": {
+      "0110_0310": "Motor v1 → v2.1 y tope de 20 mil en P1",
+      "0710_0910": "Motor v2.2 (montos corregidos) y P4 renombrado",
+      "0910_1210": "Probable efecto de la corrección de monto_campania del 09-10",
+      "1510_1810": "Sin causa documentada",
+      "2110_2210": "Alta de N cuentas (+N clientes)"
+     }
+    }
+   },
+   "motor": "CARTERA_C"
+  },
+  "50": {
+   "nombre": "CARTERA_B Castigo (50)",
+   "tipo": "cartera_c",
+   "patron": "50-CARTERA_B-Castigo",
+   "foto": "telefono_manejo_scoring_tel.csv",
+   "motor": "CARTERA_B",
+   "raiz": "C:\\Users\\usuario\\OneDrive - EMPRESA_SAC\\BD_HISTORICO_CARTERA_B_Castigo",
+   "vlab": {
+    "v1": "motor v1",
+    "v2.1": "motor v2.1",
+    "v2.2": "motor v2.2"
+   },
+   "meses": {
+    "2026-10": {
+     "base": "0310",
+     "eventos": {
+      "0210_0310": "Motor v1 → v2.1"
+     }
+    }
+   }
+  }
+ },
+ "modelo_cartera_a": {
+  "fotos": "C:\\Users\\usuario\\Desktop\\EMPRESA\\Analista\\CARTERA_A\\Proyecto_Cartera_A\\app_modelo_cartera_a\\salidas\\oficial\\fotos",
+  "retro_as": "C:\\Users\\usuario\\Desktop\\EMPRESA\\Analista\\CARTERA_A\\Proyecto_Cartera_A\\auditoria_externa\\metricas_mensuales.csv",
+  "importancia": "importancia_variables.csv"
+ }
+}

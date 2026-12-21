@@ -1,0 +1,58 @@
+Evaluación por prioridad · Cartera_C Masiva / Cartera_R (19)
+Equipo, 25-11-2026, pedido de Analista (TAREA-093). Es la hermana de «Evaluacion por Rango» (Cartera_A 57, por rango de monto
+campaña): aquí el eje principal es la PRIORIDAD del motor de la noche (P1, P2, P3, P4 y «Pagó en el mes»).
+La carpeta original «Evaluacion por Rango» no se tocó.
+
+CÓMO SE ABRE
+- Doble clic en «Abrir Evaluacion por Prioridad.vbs»: se abre la página en el navegador (http://127.0.0.1:5006/).
+- Botón «Actualizar desde la BD» (arriba a la derecha): trae los datos de bd_crm en ese momento. Solo SELECT, en
+  sesión de solo lectura, con las consultas del Informe de KPIs (cartera 19) y la conexión del .env de
+  KPI_Gestiones_diaria (si no está, la de Scripts); no se copia. Además lee la lista del motor de cada noche
+  (OneDrive\BD_HISTORICO_Cartera_C\ESTRATEGIA_DIARIA\...\telefono_manejo_scoring_tel.csv). La primera vez tarda más
+  (lee ~40 fotos de 1 GB); después usa la copia chica de _cache_listas y solo lee las noches nuevas.
+- «Evaluacion por Prioridad.html» también se abre solo (doble clic), sin conexión, con los últimos datos guardados;
+  así el botón de la BD queda desactivado.
+- Por consola, sin abrir la página: python servidor_evaluacion_prioridad.py --actualizar
+- Si algo falla: «Lanzar Evaluacion por Prioridad (ver detalle).bat» muestra el error; el registro queda en
+  evaluacion_prioridad.log. El programa se apaga solo unos segundos después de cerrar la pestaña.
+
+QUÉ MUESTRA (filtros arriba: campaña, fechas, prioridades y «Prioridad que cuenta»)
+- Tarjetas: clientes de la campaña en las prioridades elegidas, gestionados (cobertura), contactados, promesas y
+  pagos (recaudo y tasa de pago).
+- Tabla 1 · Prioridad › Entidad (cosecha) › Ejecutivo › Origen.
+- Tabla 2 · Prioridad › Tipo de inicio de gestión.
+- Tabla 3 · Prioridad › Rango de capital (botón para verla al revés: Rango › Prioridad).
+- Tabla 4 · Listas del motor: cuántos clientes hubo en P1–P4, Pagó y fuera de la lista en cada noche, y cuántos
+  cambiaron de prioridad respecto de la noche anterior.
+- Notas y definiciones (al final): de dónde sale cada número.
+- «Exportar a Excel»: las mismas tablas en hojas (Prioridad y entidad, Prioridad y tipo de inicio, Prioridad y
+  rango, Listas del motor, Notas).
+
+CLASIFICACIONES (botones de «Prioridad»)
+- P1, P2, P3, P4 y «Pagó en el mes»: los clientes que el motor priorizó esa noche. Al abrir, la página muestra solo
+  estos («Con prioridad»), para que el reporte no se ensucie.
+- «Sin celular»: clientes de la campaña que no están en la lista de la noche porque no tienen
+  ningún celular activo en Crm_Sistema (en la 801, N; comprobado en la BD el 25-11). Se suma con su botón o «Todas».
+- «Sin lista ese día»: días sin lista del motor (1 al 3 de noviembre). «Fuera de la campaña»: gestiones o pagos de
+  clientes que no están en la campaña elegida.
+
+COLUMNA «SIN CLASIFICACIÓN»
+- Clientes de esa fila que hoy no tienen obligacion.prioridad en la BD (la noche solo prioriza a quien tiene celular
+  activo). En P1–P4 son muy pocos; en la fila «Sin celular» son todos. En campañas viejas (797) sale «—».
+- Analista (25-11): la página solo depende de la BD; no se usan los reportes del IVR («Sin teléfono vivo» se quitó).
+
+«PRIORIDAD QUE CUENTA»
+- Del día: la que tenía el cliente en la lista vigente el día de cada gestión, promesa o pago (la lista de la noche
+  del día D rige desde D + 1). Mide cómo rinde la gestión mientras el cliente estaba en cada prioridad.
+- Al inicio del período: una sola prioridad por cliente, la de la lista vigente el día «Desde». Mide la lista: «de
+  los P1 de ese día, cuántos se gestionaron, prometieron y pagaron».
+
+ARCHIVOS
+- Evaluacion por Prioridad.html                 la página (con los datos dentro)
+- servidor_evaluacion_prioridad.py               página local, consultas a la BD (solo lectura) y lectura de las listas
+- Abrir Evaluacion por Prioridad.vbs             abre la página sin ventana negra
+- Lanzar Evaluacion por Prioridad (ver detalle).bat   lo mismo, con la ventana a la vista
+- _cache_listas\                                 prioridad de cada obligación por noche (copia chica; se puede borrar)
+
+OJO: la página, el log y _cache_listas llevan datos de clientes (ids internos y montos): no se suben a GitHub ni se
+envían.

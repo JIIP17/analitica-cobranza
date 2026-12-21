@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evaluación por rango de monto campaña · COD_AX-CARTERA_A (57)</title>
+<style>
+:root{--navy:#1F3864;--navy2:#2C3E54;--turq:#11A3B3;--turq-osc:#0B7F8C;--fondo:#F3F6F9;--borde:#DDE3EA;--texto:#1F2933;--gris:#52606D;}
+*{box-sizing:border-box;}
+body{margin:0;font-family:"Segoe UI",Arial,Helvetica,sans-serif;color:var(--texto);background:var(--fondo);font-size:13px;}
+.barra{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 22px;background:var(--navy);color:#FFFFFF;}
+.barra h1{margin:0;font-size:19px;font-weight:600;letter-spacing:.2px;}
+.barra .sub{font-size:12px;color:#C9D6E8;margin-top:2px;}
+.bd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.estado{display:flex;flex-direction:column;align-items:flex-end;font-size:12px;line-height:1.35;}
+.estado b{font-weight:600;}
+.estado .fuente{color:#C9D6E8;font-size:11px;}
+.punto{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7FD6DF;margin-right:6px;vertical-align:middle;}
+.b-bd{font:inherit;font-size:13px;font-weight:600;padding:8px 14px;border:0;border-radius:6px;background:var(--turq);color:#FFFFFF;cursor:pointer;white-space:nowrap;}
+.b-bd:hover{background:var(--turq-osc);}
+.b-bd[disabled]{background:#5E7391;color:#D7E0EC;cursor:not-allowed;}
+.b-bd .giro{display:inline-block;}
+.b-bd.cargando .giro{animation:giro 1s linear infinite;}
+@keyframes giro{to{transform:rotate(360deg);}}
+main{padding:16px 22px 28px;}
+.filtros{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 22px;background:#FFFFFF;border:1px solid var(--borde);border-radius:8px;padding:12px 16px;}
+.campo{display:flex;flex-direction:column;gap:5px;}
+.campo>label{font-size:11px;font-weight:600;color:var(--gris);text-transform:uppercase;letter-spacing:.4px;}
+.campo select,.campo input[type=date]{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--borde);border-radius:6px;background:#FFFFFF;color:var(--texto);height:32px;}
+.seg{display:inline-flex;border:1px solid var(--borde);border-radius:6px;overflow:hidden;background:#FFFFFF;height:32px;}
+.seg button{font:inherit;font-size:12px;font-weight:600;padding:0 11px;border:0;border-right:1px solid var(--borde);background:#FFFFFF;color:var(--gris);cursor:pointer;}
+.seg button:last-child{border-right:0;}
+.seg button.on{background:var(--turq);color:#FFFFFF;}
+.seg button:hover:not(.on){background:#EEF6F7;}
+.fila-rango{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.mini .seg-orden{vertical-align:middle;margin-right:6px;height:28px;}
+.mini .seg-orden button{margin:0;border:0;border-right:1px solid var(--borde);border-radius:0;height:28px;padding:0 11px;font-weight:600;}
+.mini .seg-orden button:last-child{border-right:0;}
+.mini .seg-orden button.on{background:var(--turq);color:#FFFFFF;}
+.atajos a{color:var(--turq-osc);font-weight:600;cursor:pointer;text-decoration:none;font-size:12px;}
+.atajos a:hover{text-decoration:underline;}
+.desc{font-size:12px;color:var(--gris);}
+.acciones{margin-left:auto;}
+.sec{font:inherit;font-size:13px;font-weight:600;padding:7px 14px;border:1px solid var(--navy);border-radius:6px;background:#FFFFFF;color:var(--navy);cursor:pointer;height:32px;}
+.sec:hover{background:#EEF2F8;}
+.aviso{margin:10px 0 0;padding:8px 12px;border-radius:6px;font-size:12px;display:none;}
+.aviso.error{display:block;background:#FDECEA;color:#9B2C22;border:1px solid #F4C7C1;}
+.aviso.ok{display:block;background:#E8F6F7;color:#0B5F69;border:1px solid #BFE5E9;}
+.periodo{margin:14px 0 8px;font-size:12px;color:var(--gris);}
+.periodo b{color:var(--texto);}
+.tarjetas{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:12px;margin-bottom:16px;}
+.tarjeta{background:#FFFFFF;border:1px solid var(--borde);border-radius:8px;padding:11px 14px;border-top:3px solid var(--turq);}
+.tarjeta .t{font-size:11px;font-weight:600;color:var(--gris);text-transform:uppercase;letter-spacing:.4px;}
+.tarjeta .v{font-size:22px;font-weight:700;color:var(--navy);margin:3px 0 2px;font-variant-numeric:tabular-nums;}
+.tarjeta .s{font-size:12px;color:var(--gris);}
+.bloque{background:#FFFFFF;border:1px solid var(--borde);border-radius:8px;padding:12px 14px 14px;margin-bottom:16px;}
+.cab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap;}
+.cab h3{margin:0;font-size:14px;color:var(--navy);}
+.mini button{font:inherit;font-size:12px;padding:4px 10px;margin-left:6px;border:1px solid var(--borde);border-radius:5px;background:#FFFFFF;color:var(--navy2);cursor:pointer;}
+.mini button:hover{background:#EEF2F8;}
+.tabla-env{overflow:auto;max-height:72vh;border:1px solid var(--borde);border-radius:6px;}
+table.kpi{border-collapse:separate;border-spacing:0;font-size:12px;font-variant-numeric:tabular-nums;width:max-content;min-width:100%;}
+table.kpi th{position:sticky;top:0;z-index:2;background:var(--navy);color:#FFFFFF;font-weight:600;text-align:center;padding:7px 9px;border-right:1px solid #33507F;white-space:nowrap;}
+table.kpi td{padding:5px 9px;border-bottom:1px solid #E6EBF1;border-right:1px solid #EEF1F5;text-align:right;white-space:nowrap;}
+table.kpi td.lab{text-align:left;min-width:260px;}
+tr.n1 td{background:#E8EDF4;font-weight:700;}
+tr.n2 td{background:#FFFFFF;}
+tr.n2 td.lab{font-weight:600;padding-left:24px;}
+tr.n3 td{background:#FFFFFF;}
+tr.n3 td.lab{padding-left:44px;}
+tr.n4 td{background:#F7F9FC;color:#3E4C59;}
+tr.n4 td.lab{padding-left:66px;}
+tr.tot td{background:#D5DEEA;font-weight:700;border-top:2px solid #AFC0D6;}
+tr[data-kids] td.lab{cursor:pointer;}
+tr.n2:hover td,tr.n3:hover td,tr.n4:hover td{filter:brightness(0.97);}
+span.fl{display:inline-block;width:16px;color:var(--turq-osc);}
+.leyenda{font-size:11px;color:var(--gris);margin:0 0 10px;}
+.chip{font-size:11px;font-weight:700;display:inline-block;padding:1px 7px;border-radius:3px;}
+details.notas{background:#FFFFFF;border:1px solid var(--borde);border-radius:8px;padding:10px 14px;}
+details.notas summary{cursor:pointer;font-weight:600;color:var(--navy);}
+.nota{font-size:11px;color:var(--gris);margin:6px 0 0;}
+.oculto{display:none;}
+@media (max-width:1100px){.tarjetas{grid-template-columns:repeat(3,minmax(150px,1fr));}}
+</style>
+</head>
+<body>
+<header class="barra">
+  <div>
+    <h1>Evaluación por rango de monto campaña</h1>
+    <div class="sub">COD_AX-CARTERA_A (57) · KPIs de cierre por rango, entidad, ejecutivo, origen y tipo de inicio</div>
+  </div>
+  <div class="bd">
+    <div class="estado"><span><span class="punto"></span>Datos de la BD al <b id="corte"></b></span><span class="fuente" id="fuente"></span></div>
+    <button type="button" class="b-bd" id="b-bd"><span class="giro">⟳</span> Actualizar desde la BD</button>
+  </div>
+</header>
+<main>
+  <section class="filtros">
+    <div class="campo"><label for="f-camp">Campaña</label><select id="f-camp"></select></div>
+    <div class="campo"><label for="f-desde">Desde</label><input type="date" id="f-desde"></div>
+    <div class="campo"><label for="f-hasta">Hasta</label><input type="date" id="f-hasta"></div>
+    <div class="campo"><label>Rango de monto campaña</label>
+      <div class="fila-rango"><div class="seg" id="f-rangos"></div>
+        <span class="atajos"><a id="b-todos">Todos</a> · <a id="b-altos">R5–R6</a></span>
+        <span class="desc" id="desc-rangos"></span></div>
+    </div>
+    <div class="acciones"><button type="button" class="sec" id="b-xls">Exportar a Excel</button></div>
+  </section>
+  <div class="aviso" id="aviso"></div>
+  <p class="periodo" id="periodo"></p>
+  <section class="tarjetas" id="tarjetas"></section>
+  <section class="bloque">
+    <div class="cab"><h3>Por rango de monto campaña, entidad (cosecha), ejecutivo y origen</h3>
+      <div class="mini"><button type="button" data-exp="t1">Expandir todo</button><button type="button" data-col="t1">Contraer todo</button></div></div>
+    <div class="tabla-env"><table class="kpi" id="t1"></table></div>
+  </section>
+  <section class="bloque">
+    <div class="cab"><h3>Por rango de monto campaña y tipo de inicio de gestión</h3>
+      <div class="mini"><button type="button" data-exp="t2">Expandir todo</button><button type="button" data-col="t2">Contraer todo</button></div></div>
+    <div class="tabla-env"><table class="kpi" id="t2"></table></div>
+  </section>
+  <section class="bloque">
+    <div class="cab"><h3 id="titulo-t3">Por rango de monto campaña y prioridad del modelo (la que tenía el cliente el día de la gestión)</h3>
+      <div class="mini"><span class="seg seg-orden" id="orden-t3"><button type="button" data-orden="rango" class="on">Rango › Prioridad</button><button type="button" data-orden="prio">Prioridad › Rango</button></span>
+        <button type="button" data-exp="t3">Expandir todo</button><button type="button" data-col="t3">Contraer todo</button></div></div>
+    <div class="tabla-env"><table class="kpi" id="t3"></table></div>
+  </section>
+  <p class="leyenda" id="leyenda"></p>
+  <details class="notas"><summary>Notas y definiciones</summary><div id="notas"></div></details>
+</main>
+<script id="datos" type="application/json">{}</script>
+<script id="motor">
+var MOTOR = (function () {
+  'use strict';
+  var RANGOS = {1: 'R1 · hasta S/ 500', 2: 'R2 · 501–1,000', 3: 'R3 · 1,001–3,000', 4: 'R4 · 3,001–5,000',
+                5: 'R5 · 5,001–15,000', 6: 'R6 · más de 15,000', 0: 'Sin rango'};
+  var RANGO_CORTO = {1: 'R1', 2: 'R2', 3: 'R3', 4: 'R4', 5: 'R5', 6: 'R6', 0: 'Sin rango'};
+  var RANGO_ORDEN = [1, 2, 3, 4, 5, 6, 0];
+  var ORIGENES = [[3, 'Marcador'], [2, 'Estrategia'], [1, 'Segmentación'], [4, 'Alarmas'], [6, 'Búsqueda'],
+                  [5, 'Inbounds'], [7, 'Negociación'], [0, 'Sin origen']];
+  var TIPOS_INICIO = {'0': '0 · Ilocalizado', '1': '1 · Seguimiento', '2': '2 · Probable pago', '3': '3 · Convenio', '-1': 'Sin dato'};
+  var PRIORIDADES = {'1': 'P1', '2': 'P2', '3': 'P3', '4': 'P4', '5': 'Pagó en el mes', '6': 'No está en la lista', '0': 'Sin lista ese día', '-1': 'Sin dato'};
+  var PRIO_ORDEN = [1, 2, 3, 4, 5, 6, 0, -1];
+  function prioDe(r, k) { var v = r[k]; return (v === undefined || v === null) ? -1 : v; }
+  var COLS = [
+    ['gestiones', 'Gestiones', 'int'], ['clientes', 'Clientes gestionados', 'int'], ['sin_gestion', 'Sin gestión', 'int'],
+    ['sin_numero', 'Sin número', 'int'], ['contactados', 'Contactados', 'int'],
+    ['contactabilidad', 'Contactabilidad', 'pct0'], ['intensidad', 'Intensidad', 'dec2'], ['conversion', 'Conversión', 'pct1'],
+    ['promesas', 'Promesas (clientes)', 'int'], ['monto', 'Monto prometido', 'money'], ['cierre', 'Cierre', 'pct1'],
+    ['pagos', 'Pagos (clientes)', 'int'], ['recaudo', 'Recaudo', 'money'], ['ticket', 'Ticket', 'money']];
+  var SEMAFORO = ['contactados', 'contactabilidad', 'recaudo'];
+  var SIN_EN_ORIGEN = ['conversion', 'promesas', 'monto', 'cierre', 'pagos', 'recaudo', 'ticket'];
+  var COLS_UNIVERSO = ['sin_gestion', 'sin_numero'];
+  var SIN_EN_ORIGEN_PAGOS = ['cierre', 'pagos', 'recaudo', 'ticket'];
+  var ROJO = 'C0473B', AMBAR = 'E0892B', VERDE = '2E7D32', TXT_CLARO = 'FFFFFF', TXT_OSCURO = '1F2933';
+
+  function nodo() { return {g: 0, cli: new Set(), con: new Set(), pro: new Set(), monto: 0, pag: new Set(), rec: 0, hijos: new Map()}; }
+  function hijo(n, k) { var h = n.hijos.get(k); if (!h) { h = nodo(); n.hijos.set(k, h); } return h; }
+  function div(a, b) { return b ? a / b : null; }
+
+  function kpis(n, esOrigen, promOrigen) {
+    var cierre = 0;
+    n.pro.forEach(function (i) { if (n.pag.has(i)) cierre++; });
+    var k = {gestiones: n.g, clientes: n.cli.size, contactados: n.con.size, contactabilidad: div(n.con.size, n.cli.size),
+             intensidad: div(n.g, n.cli.size), conversion: div(n.pro.size, n.con.size), promesas: n.pro.size, monto: n.monto,
+             cierre: div(cierre, n.con.size), pagos: n.pag.size, recaudo: n.rec, ticket: div(n.rec, n.pag.size),
+             sin_gestion: n.uni ? n.uni.sg : null, sin_numero: (n.uni && n.uni.tel) ? n.uni.sn : null};
+    if (esOrigen) (promOrigen ? SIN_EN_ORIGEN_PAGOS : SIN_EN_ORIGEN).forEach(function (c) { k[c] = null; });
+    return k;
+  }
+
+  function nClientes(D) {
+    var m = -1;
+    Object.keys(D.camp).forEach(function (c) { D.camp[c].idx.forEach(function (i) { if (i > m) m = i; }); });
+    [D.G, D.K, D.P].forEach(function (t) { for (var j = 0; j < t.length; j++) if (t[j][1] > m) m = t[j][1]; });
+    return m + 1;
+  }
+
+  function mezclar(a, b, t) {
+    var s = '';
+    for (var q = 0; q < 6; q += 2) {
+      var x = parseInt(a.substr(q, 2), 16), y = parseInt(b.substr(q, 2), 16);
+      var v = Math.round(x + (y - x) * t);
+      s += (v < 16 ? '0' : '') + v.toString(16).toUpperCase();
+    }
+    return s;
+  }
+  function colorEscala(v, max) {
+    if (v === null || v === undefined) return null;
+    var t = (max && max > 0) ? Math.min(Math.max(v / max, 0), 1) : 0;
+    var f = t <= 0.5 ? mezclar(ROJO, AMBAR, t / 0.5) : mezclar(AMBAR, VERDE, (t - 0.5) / 0.5);
+    var r = parseInt(f.substr(0, 2), 16), g = parseInt(f.substr(2, 2), 16), b = parseInt(f.substr(4, 2), 16);
+    return [f, (0.299 * r + 0.587 * g + 0.114 * b > 140) ? TXT_OSCURO : TXT_CLARO];
+  }
+  function semaforo(filas) {
+    var porNivel = {};
+    (function rec(fs) { fs.forEach(function (f) { (porNivel[f.nivel] = porNivel[f.nivel] || []).push(f); rec(f.hijos); }); })(filas);
+    Object.keys(porNivel).forEach(function (nv) {
+      var fs = porNivel[nv];
+      SEMAFORO.forEach(function (c) {
+        var max = null;
+        fs.forEach(function (f) { var v = f.k[c]; if (v !== null && v !== undefined && (max === null || v > max)) max = v; });
+        fs.forEach(function (f) { var col = colorEscala(f.k[c], max); if (col) { f.sem = f.sem || {}; f.sem[c] = col; } });
+      });
+    });
+  }
+
+  function fmt(v, t) {
+    if (v === null || v === undefined) return '—';
+    if (t === 'int') return Math.round(v).toLocaleString('en-US');
+    if (t === 'pct0') return Math.round(v * 100) + '%';
+    if (t === 'pct1') return (v * 100).toFixed(1) + '%';
+    if (t === 'dec2') return v.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    return 'S/ ' + Math.round(v).toLocaleString('en-US');
+  }
+
+  function calcular(D, f) {
+    var N = D._n || (D._n = nClientes(D));
+    var rmc = new Int8Array(N), cos = new Int16Array(N).fill(-1), tipo = new Int8Array(N).fill(-1);
+    var c = D.camp[f.camp], uni = {clientes: 0, mc: 0, cap: 0}, j, i, r, rg, a, b, n, p, ruta;
+    for (j = 0; j < c.idx.length; j++) {
+      i = c.idx[j]; rmc[i] = c.rmc[j]; cos[i] = c.cos[j]; tipo[i] = c.tipo[j];
+      if (f.rangos.has(c.rmc[j])) { uni.clientes++; uni.mc += c.mc[j]; uni.cap += c.cap[j]; }
+    }
+    var T1 = nodo(), T2 = nodo(), T3 = nodo(), T3b = nodo(), n3b, sumaPagos = 0, promOrigen = !!(D.meta && D.meta.origen_promesas), n3;
+    for (j = 0; j < D.G.length; j++) {
+      r = D.G[j]; if (r[0] < f.d0 || r[0] > f.d1) continue;
+      i = r[1]; rg = rmc[i]; if (!f.rangos.has(rg)) continue;
+      a = hijo(T1, rg); b = hijo(a, cos[i]); var e = hijo(b, r[2]); n = hijo(T2, rg); n3 = hijo(T3, rg);
+      n3b = hijo(T3b, prioDe(r, 6));
+      ruta = [T1, a, b, e, hijo(e, r[4]), T2, n, hijo(n, tipo[i]), T3, n3, hijo(n3, prioDe(r, 6)), T3b, n3b, hijo(n3b, rg)];
+      for (p = 0; p < ruta.length; p++) { ruta[p].g += r[5]; ruta[p].cli.add(i); if (r[3]) ruta[p].con.add(i); }
+    }
+    for (j = 0; j < D.K.length; j++) {
+      r = D.K[j]; if (r[0] < f.d0 || r[0] > f.d1) continue;
+      i = r[1]; rg = rmc[i]; if (!f.rangos.has(rg)) continue;
+      a = hijo(T1, rg); b = hijo(a, cos[i]); n = hijo(T2, rg); n3 = hijo(T3, rg);
+      if (promOrigen && r[4] !== null && r[4] !== undefined) { var ek = hijo(b, r[2]); ruta = [T1, a, b, ek, hijo(ek, r[4]), T2, n, hijo(n, tipo[i])]; }
+      else ruta = [T1, a, b, hijo(b, r[2]), T2, n, hijo(n, tipo[i])];
+      n3b = hijo(T3b, prioDe(r, 5));
+      ruta.push(T3, n3, hijo(n3, prioDe(r, 5)), T3b, n3b, hijo(n3b, rg));
+      for (p = 0; p < ruta.length; p++) { ruta[p].pro.add(i); ruta[p].monto += r[3]; }
+    }
+    for (j = 0; j < D.P.length; j++) {
+      r = D.P[j]; if (r[0] < f.d0 || r[0] > f.d1) continue;
+      i = r[1]; rg = rmc[i]; if (!f.rangos.has(rg)) continue;
+      sumaPagos += r[3];
+      a = hijo(T1, rg); b = hijo(a, cos[i]); n = hijo(T2, rg); n3 = hijo(T3, rg);
+      n3b = hijo(T3b, prioDe(r, 4));
+      ruta = [T1, a, b, hijo(b, r[2]), T2, n, hijo(n, tipo[i]), T3, n3, hijo(n3, prioDe(r, 4)), T3b, n3b, hijo(n3b, rg)];
+      for (p = 0; p < ruta.length; p++) { ruta[p].pag.add(i); ruta[p].rec += r[3]; }
+    }
+    // universo: clientes de la campaña en los rangos elegidos (sin gestión y sin número), por rango, entidad, tipo de inicio
+    var gestionado = new Uint8Array(N);
+    for (j = 0; j < D.G.length; j++) { r = D.G[j]; if (r[0] >= f.d0 && r[0] <= f.d1) gestionado[r[1]] = 1; }
+    var conTel = !!c.tel;
+    function suma(nd, i, t) { var u = nd.uni || (nd.uni = {cli: 0, sg: 0, sn: 0, tel: conTel}); u.cli++; if (!gestionado[i]) u.sg++; if (conTel && !t) u.sn++; }
+    for (j = 0; j < c.idx.length; j++) {
+      i = c.idx[j]; rg = c.rmc[j]; if (!f.rangos.has(rg)) continue;
+      var t = conTel ? c.tel[j] : 1;
+      a = hijo(T1, rg); suma(T1, i, t); suma(a, i, t); suma(hijo(a, c.cos[j]), i, t);
+      n = hijo(T2, rg); suma(n, i, t); suma(hijo(n, c.tipo[j]), i, t);
+      suma(hijo(T3, rg), i, t);
+    }
+    var lab = {
+      rango: function (k) { return RANGOS[k]; },
+      cos: function (k) { return k < 0 ? 'Sin cosecha' : D.cosechas[k]; },
+      agente: function (k) { return D.agentes[String(k)] || ('Agente ' + k); },
+      origen: function (k) { for (var q = 0; q < ORIGENES.length; q++) if (ORIGENES[q][0] === k) return ORIGENES[q][1]; return 'Origen ' + k; },
+      tipo: function (k) { return TIPOS_INICIO[String(k)] || ('Tipo ' + k); },
+      prio: function (k) { return PRIORIDADES[String(k)] || ('Prioridad ' + k); }
+    };
+    function ordRango(x, y) { return RANGO_ORDEN.indexOf(x) - RANGO_ORDEN.indexOf(y); }
+    function ordGest(lf) {
+      return function (x, y, hx, hy) {
+        if ((x < 0) !== (y < 0)) return x < 0 ? 1 : -1;
+        return (hy.g - hx.g) || (hy.pro.size - hx.pro.size) || (hy.pag.size - hx.pag.size) || lf(x).localeCompare(lf(y), 'es');
+      };
+    }
+    function posOrigen(k) { for (var q = 0; q < ORIGENES.length; q++) if (ORIGENES[q][0] === k) return q; return 100 + k; }
+    function ordOrigen(x, y) { return posOrigen(x) - posOrigen(y); }
+    function ordTipo(x, y) { return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); }
+    function ordPrio(x, y) { return PRIO_ORDEN.indexOf(x) - PRIO_ORDEN.indexOf(y); }
+    function construir(padre, specs, nivel) {
+      var s = specs[nivel]; if (!s) return [];
+      var keys = Array.from(padre.hijos.keys());
+      keys.sort(function (x, y) { return s.ord(x, y, padre.hijos.get(x), padre.hijos.get(y)); });
+      return keys.map(function (k) {
+        var h = padre.hijos.get(k);
+        return {label: s.lab(k), clave: k, k: kpis(h, !!s.origen, promOrigen), nivel: nivel + 1, hijos: construir(h, specs, nivel + 1)};
+      });
+    }
+    var t1 = construir(T1, [{lab: lab.rango, ord: ordRango}, {lab: lab.cos, ord: ordGest(lab.cos)},
+                            {lab: lab.agente, ord: ordGest(lab.agente)}, {lab: lab.origen, ord: ordOrigen, origen: true}], 0);
+    var t2 = construir(T2, [{lab: lab.rango, ord: ordRango}, {lab: lab.tipo, ord: ordTipo}], 0);
+    var t3 = construir(T3, [{lab: lab.rango, ord: ordRango}, {lab: lab.prio, ord: ordPrio}], 0);
+    var t3b = construir(T3b, [{lab: lab.prio, ord: ordPrio}, {lab: lab.rango, ord: ordRango}], 0);
+    semaforo(t1); semaforo(t2); semaforo(t3); semaforo(t3b);
+    var total = kpis(T1, false, promOrigen);
+    var sg1 = 0, sr1 = 0, sg2 = 0, sr2 = 0, sg3 = 0, sp3 = 0, sg4 = 0, sp4 = 0;
+    t1.forEach(function (x) { sg1 += x.k.gestiones; sr1 += x.k.recaudo; });
+    t2.forEach(function (x) { sg2 += x.k.gestiones; sr2 += x.k.recaudo; });
+    t3.forEach(function (x) { x.hijos.forEach(function (h) { sg3 += h.k.gestiones; sp3 += h.k.recaudo; }); });
+    t3b.forEach(function (x) { sg4 += x.k.gestiones; sp4 += x.k.recaudo; });
+    var ok = sg1 === total.gestiones && sg2 === total.gestiones && Math.abs(sr1 - total.recaudo) < 0.01 &&
+             Math.abs(sr2 - total.recaudo) < 0.01 && Math.abs(sumaPagos - total.recaudo) < 0.01 &&
+             sg3 === total.gestiones && Math.abs(sp3 - total.recaudo) < 0.01 && sg4 === total.gestiones && Math.abs(sp4 - total.recaudo) < 0.01;
+    return {t1: t1, t2: t2, t3: t3, t3b: t3b, total: total, universo: uni,
+            chequeo: {ok: ok, texto: 'gestiones por rango = total (' + fmt(total.gestiones, 'int') + ') y recaudo por rango = suma de pagos del período (' + fmt(total.recaudo, 'money') + ').'}};
+  }
+
+  return {calcular: calcular, fmt: fmt, colorEscala: colorEscala, COLS: COLS, RANGOS: RANGOS, RANGO_CORTO: RANGO_CORTO,
+          RANGO_ORDEN: RANGO_ORDEN, SEMAFORO: SEMAFORO};
+})();
+
+var XLSX_MINI = (function () {
+  'use strict';
+  var enc = new TextEncoder();
+  var TABLA = (function () {
+    var t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; }
+    return t;
+  })();
+  function crc32(b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = TABLA[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zip(archivos) {
+    var partes = [], central = [], offset = 0;
+    archivos.forEach(function (f) {
+      var nombre = enc.encode(f.nombre), datos = enc.encode(f.texto), crc = crc32(datos);
+      var lh = new Uint8Array(30 + nombre.length), v = new DataView(lh.buffer);
+      v.setUint32(0, 0x04034b50, true); v.setUint16(4, 20, true); v.setUint16(6, 0x0800, true); v.setUint16(8, 0, true);
+      v.setUint16(10, 0, true); v.setUint16(12, 0x21, true); v.setUint32(14, crc, true); v.setUint32(18, datos.length, true);
+      v.setUint32(22, datos.length, true); v.setUint16(26, nombre.length, true); v.setUint16(28, 0, true); lh.set(nombre, 30);
+      partes.push(lh, datos);
+      var ch = new Uint8Array(46 + nombre.length), w = new DataView(ch.buffer);
+      w.setUint32(0, 0x02014b50, true); w.setUint16(4, 20, true); w.setUint16(6, 20, true); w.setUint16(8, 0x0800, true);
+      w.setUint16(10, 0, true); w.setUint16(12, 0, true); w.setUint16(14, 0x21, true); w.setUint32(16, crc, true);
+      w.setUint32(20, datos.length, true); w.setUint32(24, datos.length, true); w.setUint16(28, nombre.length, true);
+      w.setUint16(30, 0, true); w.setUint16(32, 0, true); w.setUint16(34, 0, true); w.setUint16(36, 0, true);
+      w.setUint32(38, 0, true); w.setUint32(42, offset, true); ch.set(nombre, 46);
+      central.push(ch); offset += lh.length + datos.length;
+    });
+    var tam = 0; central.forEach(function (c) { tam += c.length; });
+    var fin = new Uint8Array(22), e = new DataView(fin.buffer);
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, archivos.length, true); e.setUint16(10, archivos.length, true);
+    e.setUint32(12, tam, true); e.setUint32(16, offset, true);
+    return partes.concat(central, [fin]);
+  }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function Estilos() {
+    this.fonts = []; this.fontIdx = {}; this.fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'];
+    this.fillIdx = {}; this.fmts = []; this.fmtIdx = {'General': 0, '#,##0': 3, '0%': 9, '0.00': 2}; this.xfs = []; this.xfIdx = {};
+    this.font(false, null); this.xf({});
+  }
+  Estilos.prototype.font = function (b, color) {
+    var k = (b ? 'b' : 'n') + '|' + (color || '');
+    if (!(k in this.fontIdx)) {
+      this.fontIdx[k] = this.fonts.length;
+      this.fonts.push('<font>' + (b ? '<b/>' : '') + '<sz val="10"/>' + (color ? '<color rgb="FF' + color + '"/>' : '') + '<name val="Arial"/></font>');
+    }
+    return this.fontIdx[k];
+  };
+  Estilos.prototype.fill = function (color) {
+    if (!color) return 0;
+    if (!(color in this.fillIdx)) {
+      this.fillIdx[color] = this.fills.length;
+      this.fills.push('<fill><patternFill patternType="solid"><fgColor rgb="FF' + color + '"/><bgColor indexed="64"/></patternFill></fill>');
+    }
+    return this.fillIdx[color];
+  };
+  Estilos.prototype.fmt = function (codigo) {
+    if (!codigo) return 0;
+    if (!(codigo in this.fmtIdx)) { this.fmtIdx[codigo] = 164 + this.fmts.length; this.fmts.push(codigo); }
+    return this.fmtIdx[codigo];
+  };
+  Estilos.prototype.xf = function (s) {
+    var fo = this.font(!!s.b, s.color), fi = this.fill(s.fill), nf = this.fmt(s.fmt), bo = s.borde ? 1 : 0;
+    var al = s.al || '', ind = s.ind || 0, wr = s.wrap ? 1 : 0;
+    var k = [fo, fi, nf, bo, al, ind, wr].join('|');
+    if (!(k in this.xfIdx)) {
+      this.xfIdx[k] = this.xfs.length;
+      var alin = (al || ind || wr) ? '<alignment' + (al ? ' horizontal="' + al + '"' : '') + (ind ? ' indent="' + ind + '"' : '') +
+                 (wr ? ' vertical="center" wrapText="1"' : '') + '/>' : '';
+      this.xfs.push('<xf numFmtId="' + nf + '" fontId="' + fo + '" fillId="' + fi + '" borderId="' + bo + '" xfId="0"' +
+                    (nf ? ' applyNumberFormat="1"' : '') + ' applyFont="1"' + (fi ? ' applyFill="1"' : '') + (bo ? ' applyBorder="1"' : '') +
+                    (alin ? ' applyAlignment="1">' + alin + '</xf>' : '/>'));
+    }
+    return this.xfIdx[k];
+  };
+  Estilos.prototype.xml = function () {
+    var borde = '<left style="thin"><color rgb="FFD9DFE8"/></left><right style="thin"><color rgb="FFD9DFE8"/></right>' +
+                '<top style="thin"><color rgb="FFD9DFE8"/></top><bottom style="thin"><color rgb="FFD9DFE8"/></bottom><diagonal/>';
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      (this.fmts.length ? '<numFmts count="' + this.fmts.length + '">' + this.fmts.map(function (c, i) { return '<numFmt numFmtId="' + (164 + i) + '" formatCode="' + esc(c) + '"/>'; }).join('') + '</numFmts>' : '') +
+      '<fonts count="' + this.fonts.length + '">' + this.fonts.join('') + '</fonts>' +
+      '<fills count="' + this.fills.length + '">' + this.fills.join('') + '</fills>' +
+      '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>' + borde + '</border></borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+      '<cellXfs count="' + this.xfs.length + '">' + this.xfs.join('') + '</cellXfs>' +
+      '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  };
+  function col(i) { return String.fromCharCode(65 + i); }
+  function celdaTexto(ref, s, texto) { return '<c r="' + ref + '" s="' + s + '" t="inlineStr"><is><t xml:space="preserve">' + esc(texto) + '</t></is></c>'; }
+  function celdaNum(ref, s, v) { return '<c r="' + ref + '" s="' + s + '"><v>' + v + '</v></c>'; }
+  function hoja(filasXml, opciones) {
+    var o = opciones || {};
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      (o.outline ? '<sheetPr><outlinePr summaryBelow="0"/></sheetPr>' : '') +
+      (o.congelar ? '<sheetViews><sheetView workbookViewId="0"><pane xSplit="1" ySplit="1" topLeftCell="B2" activePane="bottomRight" state="frozen"/><selection pane="bottomRight" activeCell="B2" sqref="B2"/></sheetView></sheetViews>' : '<sheetViews><sheetView workbookViewId="0"/></sheetViews>') +
+      '<sheetFormatPr defaultRowHeight="15"' + (o.outline ? ' outlineLevelRow="' + o.outline + '"' : '') + '/>' +
+      (o.anchos ? '<cols>' + o.anchos.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('') + '</cols>' : '') +
+      '<sheetData>' + filasXml.join('') + '</sheetData></worksheet>';
+  }
+  var FORMATOS = {'int': '#,##0', 'pct0': '0%', 'pct1': '0.0%', 'dec2': '0.00', 'money': '"S/ "#,##0'};
+  var RELLENO = {1: 'E8EDF4', tot: 'D5DEEA'};
+  function hojaTabla(est, titulo, filas, total, maxNivel) {
+    var COLS = MOTOR.COLS, xml = [], r = 1, cab = est.xf({b: true, color: 'FFFFFF', fill: '1F3864', borde: true, al: 'center', wrap: true});
+    var cel = [celdaTexto('A1', cab, titulo)];
+    COLS.forEach(function (c, i) { cel.push(celdaTexto(col(i + 1) + '1', cab, c[1])); });
+    xml.push('<row r="1" ht="32" customHeight="1">' + cel.join('') + '</row>');
+    function escribir(f, nivel, tipoFila) {
+      r++;
+      var negrita = tipoFila !== 'sub', fondo = tipoFila === 'tot' ? RELLENO.tot : (nivel === 1 ? RELLENO[1] : null);
+      var cs = [celdaTexto('A' + r, est.xf({b: negrita || nivel === 2, fill: fondo, borde: true, al: 'left', ind: 2 * Math.max(nivel - 1, 0)}), f.label)];
+      COLS.forEach(function (c, i) {
+        var v = f.k[c[0]], s = f.sem && f.sem[c[0]];
+        var st = s ? est.xf({b: true, color: s[1], fill: s[0], fmt: FORMATOS[c[2]], borde: true, al: 'right'})
+                   : est.xf({b: negrita, fill: fondo, fmt: FORMATOS[c[2]], borde: true, al: 'right'});
+        cs.push(v === null || v === undefined ? celdaTexto(col(i + 1) + r, st, '—') : celdaNum(col(i + 1) + r, st, v));
+      });
+      xml.push('<row r="' + r + '"' + (nivel > 1 ? ' outlineLevel="' + (nivel - 1) + '"' : '') + '>' + cs.join('') + '</row>');
+    }
+    (function rec(fs) { fs.forEach(function (f) { escribir(f, f.nivel, f.nivel === 1 ? 'main' : 'sub'); rec(f.hijos); }); })(filas);
+    escribir({label: 'Total', k: total}, 1, 'tot');
+    var anchos = [44]; COLS.forEach(function (c) { anchos.push(Math.max(13, Math.min(20, c[1].length + 3))); });
+    return hoja(xml, {outline: maxNivel - 1, congelar: true, anchos: anchos});
+  }
+  function libro(R, notas) {
+    var est = new Estilos();
+    var h1 = hojaTabla(est, 'Rango de monto campaña / Entidad / Ejecutivo / Origen', R.t1, R.total, 4);
+    var h2 = hojaTabla(est, 'Rango de monto campaña / Tipo de inicio de gestión', R.t2, R.total, 2);
+    var h2b = R.t3 ? hojaTabla(est, R.t3titulo || 'Rango de monto campaña / Prioridad del día', R.t3, R.total, 2) : null;
+    var sn = est.xf({}), sb = est.xf({b: true});
+    var h3 = hoja(notas.map(function (t, i) { return '<row r="' + (i + 1) + '">' + celdaTexto('A' + (i + 1), i === 0 ? sb : sn, t) + '</row>'; }), {anchos: [160]});
+    var nombres = ['Rango y entidad', 'Rango y tipo de inicio'], hojas = [h1, h2];
+    if (h2b) { nombres.push(R.t3hoja || 'Rango y prioridad'); hojas.push(h2b); }
+    nombres.push('Notas'); hojas.push(h3);
+    var archivos = [
+      {nombre: '[Content_Types].xml', texto: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+        hojas.map(function (_, i) { return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'; }).join('') +
+        '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+      {nombre: '_rels/.rels', texto: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+      {nombre: 'xl/workbook.xml', texto: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView xWindow="0" yWindow="0" windowWidth="28800" windowHeight="15000"/></bookViews><sheets>' +
+        nombres.map(function (n, i) { return '<sheet name="' + esc(n) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join('') + '</sheets></workbook>'},
+      {nombre: 'xl/_rels/workbook.xml.rels', texto: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        hojas.map(function (_, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }).join('') +
+        '<Relationship Id="rId' + (hojas.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'}
+    ];
+    hojas.forEach(function (h, i) { archivos.push({nombre: 'xl/worksheets/sheet' + (i + 1) + '.xml', texto: h}); });
+    archivos.push({nombre: 'xl/styles.xml', texto: est.xml()});
+    return zip(archivos);
+  }
+  return {libro: libro};
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  var D = JSON.parse(document.getElementById('datos').textContent);
+  var SERVIDO = /^https?:$/.test(location.protocol);
+  var ultimo = null, filtroUltimo = null;
+  var $ = function (id) { return document.getElementById(id); };
+  var CORTES = [0, 500, 1000, 3000, 5000, 15000];
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function base() { return new Date(D.meta.base + 'T00:00:00'); }
+  function diaIdx(s) { return Math.round((new Date(s + 'T00:00:00') - base()) / 86400000); }
+  function fechaTxt(s) { var p = s.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+  function corteTxt() { var p = D.meta.corte.split(' '); return fechaTxt(p[0]) + ' ' + (p[1] || ''); }
+  function enVivo() { return D.meta.modo === 'bd'; }
+
+  // ---------------------------------------------------------------- filtros
+  var sel = $('f-camp'), seg = $('f-rangos');
+  var elegidos = new Set([1, 2, 3, 4, 5, 6, 0]);
+  function llenarCampanas(preferida) {
+    var ids = Object.keys(D.meta.campanas).sort();
+    sel.innerHTML = ids.map(function (c) { return '<option value="' + c + '">' + esc(c + ' · ' + D.meta.campanas[c].nombre) + '</option>'; }).join('');
+    sel.value = ids.indexOf(preferida) >= 0 ? preferida : ids[ids.length - 1];
+  }
+  function fechasCampana(conservar) {
+    var c = D.meta.campanas[sel.value], hasta = c.hasta < D.meta.ultimo_dia ? c.hasta : D.meta.ultimo_dia;
+    var fd = $('f-desde'), fh = $('f-hasta');
+    var d0 = fd.value, d1 = fh.value;
+    fd.min = fh.min = c.desde; fd.max = fh.max = hasta;
+    if (conservar && d0 >= c.desde && d0 <= hasta && d1 >= d0 && d1 <= hasta) return;
+    fd.value = c.desde; fh.value = hasta;
+  }
+  function descRango(r) {
+    if (r === 0) return 'clientes que no están en la campaña elegida';
+    if (r === 1) return 'hasta S/ 500';
+    if (r === 6) return 'más de S/ 15,000';
+    return 'de S/ ' + (CORTES[r - 1] + 1).toLocaleString('en-US') + ' a S/ ' + CORTES[r].toLocaleString('en-US');
+  }
+  function pintarRangos() {
+    seg.innerHTML = MOTOR.RANGO_ORDEN.map(function (r) {
+      return '<button type="button" data-r="' + r + '" class="' + (elegidos.has(r) ? 'on' : '') + '" title="' +
+             esc((r === 0 ? 'Sin rango' : MOTOR.RANGO_CORTO[r]) + ': ' + descRango(r)) + '">' + (r === 0 ? 'Sin rango' : MOTOR.RANGO_CORTO[r]) + '</button>';
+    }).join('');
+    var rs = [1, 2, 3, 4, 5, 6].filter(function (r) { return elegidos.has(r); }), txt;
+    if (rs.length === 6) txt = 'todos los montos';
+    else if (!rs.length) txt = elegidos.has(0) ? 'solo sin rango' : 'ninguno';
+    else if (rs[rs.length - 1] - rs[0] === rs.length - 1) {
+      var lo = rs[0] === 1 ? null : CORTES[rs[0] - 1], hi = rs[rs.length - 1] === 6 ? null : CORTES[rs[rs.length - 1]];
+      txt = 'Monto campaña ' + (lo === null && hi === null ? 'de cualquier valor' : lo === null ? 'hasta S/ ' + hi.toLocaleString('en-US') :
+            hi === null ? 'mayor a S/ ' + lo.toLocaleString('en-US') : 'de S/ ' + (lo + 1).toLocaleString('en-US') + ' a S/ ' + hi.toLocaleString('en-US'));
+    } else txt = rs.map(function (r) { return MOTOR.RANGO_CORTO[r]; }).join(', ');
+    $('desc-rangos').textContent = txt + (rs.length && elegidos.has(0) ? ' + sin rango' : '');
+  }
+  function rangosTxt(s) {
+    if (MOTOR.RANGO_ORDEN.every(function (r) { return s.has(r); })) return 'todos';
+    return MOTOR.RANGO_ORDEN.filter(function (r) { return s.has(r); }).map(function (r) { return MOTOR.RANGO_CORTO[r]; }).join(', ');
+  }
+
+  // ---------------------------------------------------------------- cabecera de datos
+  function pintarEstado() {
+    $('corte').textContent = corteTxt();
+    $('fuente').textContent = enVivo() ? 'Consulta en vivo a bd_crm (solo lectura)' : 'Extracción de Agente_Ejecutor (ANALISIS-065)';
+    var b = $('b-bd');
+    if (!SERVIDO) {
+      b.disabled = true;
+      b.title = 'Para traer datos de la BD, abre la página con «Abrir Evaluacion por Rango» (en esta misma carpeta).';
+      $('fuente').textContent += ' · para actualizar, ábrela con «Abrir Evaluacion por Rango»';
+    }
+  }
+  function aviso(texto, tipo) { var a = $('aviso'); a.textContent = texto || ''; a.className = 'aviso' + (texto ? ' ' + (tipo || 'error') : ''); }
+
+  // ---------------------------------------------------------------- tablas
+  function celdas(f) {
+    return MOTOR.COLS.map(function (c) {
+      var s = f.sem && f.sem[c[0]];
+      return '<td' + (s ? ' style="background:#' + s[0] + ';color:#' + s[1] + ';font-weight:700;"' : '') + '>' + MOTOR.fmt(f.k[c[0]], c[2]) + '</td>';
+    }).join('');
+  }
+  function render(tid, titulo, filas, total) {
+    var h = ['<thead><tr><th style="text-align:left;">' + esc(titulo) + '</th>'], n = 0;
+    MOTOR.COLS.forEach(function (c) { h.push('<th>' + esc(c[1]) + '</th>'); });
+    h.push('</tr></thead><tbody>');
+    (function rec(fs, padre) {
+      fs.forEach(function (f) {
+        var id = tid + '-' + (n++), kids = f.hijos.length > 0;
+        h.push('<tr class="n' + f.nivel + (f.nivel > 1 ? ' oculto' : '') + '" data-id="' + id + '"' + (padre ? ' data-parent="' + padre + '"' : '') +
+               (kids ? ' data-kids="1"' : '') + '><td class="lab"><span class="fl">' + (kids ? '▸' : '') + '</span>' + esc(f.label) + '</td>' + celdas(f) + '</tr>');
+        rec(f.hijos, id);
+      });
+    })(filas, null);
+    h.push('<tr class="tot"><td class="lab"><span class="fl"></span>Total</td>' + celdas({k: total}) + '</tr></tbody>');
+    $(tid).innerHTML = h.join('');
+  }
+  function flecha(tr, abierto) { var s = tr.querySelector('span.fl'); if (s && tr.hasAttribute('data-kids')) s.textContent = abierto ? '▾' : '▸'; }
+  function hijosDe(tr) { return tr.closest('table').querySelectorAll('tr[data-parent="' + tr.getAttribute('data-id') + '"]'); }
+  function cerrar(tr) { tr.removeAttribute('data-open'); flecha(tr, false); hijosDe(tr).forEach(function (h) { h.classList.add('oculto'); if (h.hasAttribute('data-open')) cerrar(h); }); }
+  function abrir(tr) { tr.setAttribute('data-open', '1'); flecha(tr, true); hijosDe(tr).forEach(function (h) { h.classList.remove('oculto'); }); }
+  function todo(tid, si) {
+    $(tid).querySelectorAll('tr[data-id]').forEach(function (tr) {
+      if (si) tr.classList.remove('oculto'); else if (!tr.classList.contains('n1')) tr.classList.add('oculto');
+      if (tr.hasAttribute('data-kids')) { if (si) tr.setAttribute('data-open', '1'); else tr.removeAttribute('data-open'); flecha(tr, si); }
+    });
+  }
+  function tarjetas(R) {
+    var t = R.total, u = R.universo, f = MOTOR.fmt;
+    var cob = u.clientes ? (t.sin_gestion !== null ? (u.clientes - t.sin_gestion) / u.clientes : t.clientes / u.clientes) : null;
+    var datos = [
+      ['Clientes en el rango', f(u.clientes, 'int'), 'Monto campaña ' + f(u.mc, 'money') + (t.sin_numero !== null ? ' · ' + f(t.sin_numero, 'int') + ' sin número' : '')],
+      ['Gestionados', f(t.clientes, 'int'), (cob !== null ? f(cob, 'pct0') + ' del rango · ' : '') + (t.sin_gestion !== null ? f(t.sin_gestion, 'int') + ' sin gestión · ' : '') + f(t.gestiones, 'int') + ' gestiones'],
+      ['Contactados', f(t.contactados, 'int'), 'Contactabilidad ' + f(t.contactabilidad, 'pct0')],
+      ['Promesas (clientes)', f(t.promesas, 'int'), 'Conversión ' + f(t.conversion, 'pct1') + ' · ' + f(t.monto, 'money')],
+      ['Pagos (clientes)', f(t.pagos, 'int'), 'Recaudo ' + f(t.recaudo, 'money') + ' · cierre ' + f(t.cierre, 'pct1')]
+    ];
+    $('tarjetas').innerHTML = datos.map(function (d) {
+      return '<div class="tarjeta"><div class="t">' + esc(d[0]) + '</div><div class="v">' + esc(d[1]) + '</div><div class="s">' + esc(d[2]) + '</div></div>';
+    }).join('');
+  }
+  function leyenda() {
+    var chips = [['0', 0], ['mitad del máximo', 0.5], ['máximo', 1]].map(function (x) {
+      var c = MOTOR.colorEscala(x[1], 1); return '<span class="chip" style="background:#' + c[0] + ';color:#' + c[1] + ';">' + x[0] + '</span>';
+    }).join(' ');
+    $('leyenda').innerHTML = '<b>Semáforo</b> (Contactados, Contactabilidad, Recaudo): ' + chips +
+      ' por columna y por nivel en cada tabla; la fila Total no se colorea. Clic en una fila con ▸ para abrirla.';
+  }
+  function notas(R, f) {
+    var c = D.meta.campanas[f.camp];
+    var datos = enVivo()
+      ? 'Datos: consulta en vivo a bd_crm del ' + corteTxt() + ' (solo SELECT, sesión de solo lectura), con las mismas consultas del Informe de KPIs.'
+      : 'Datos: extracción de Agente_Ejecutor (ANALISIS-065) de bd_crm, corte ' + corteTxt() + '. Con estos datos, el Informe de KPIs de octubre (Fabricación) sale igual en casi todas sus filas por entidad y rango; las otras difieren en S/ X de recaudo y en N gestiones de clientes que no están en la campaña.';
+    var origen = D.meta.origen_promesas
+      ? 'Origen = módulo de Crm_Sistema desde el que se registró la gestión (gestion.origenCrm_Sistema_id). Las promesas cuentan en el origen de la gestión donde se registraron; los pagos no están ligados a una gestión, así que en las filas de origen pagos, recaudo, cierre y ticket van en «—» (igual que en el Informe de KPIs).'
+      : 'Origen = módulo de Crm_Sistema desde el que se registró la gestión (gestion.origenCrm_Sistema_id). En las filas de origen, promesas, monto prometido, conversión, cierre, pagos, recaudo y ticket van en «—»: los pagos no están ligados a una gestión y la extracción de Agente_Ejecutor no trae el origen de la gestión de cada promesa (con «Actualizar desde la BD» sí sale).';
+    return [
+      'Evaluación por rango de monto campaña · COD_AX-CARTERA_A (57)',
+      'Período: ' + fechaTxt(f.desde) + ' al ' + fechaTxt(f.hasta) + ' · Campaña: ' + f.camp + ' (' + c.nombre + ') · Rangos de monto campaña: ' + rangosTxt(f.rangos) + '.',
+      datos,
+      'Rango = rango de monto campaña del cliente: suma de obligacion.monto_campania de sus obligaciones (eliminado = 0) en la campaña elegida, con los dólares × 3,5. Cortes: R1 hasta S/ 500; R2 de 501 a 1,000; R3 de 1,001 a 3,000; R4 de 3,001 a 5,000; R5 de 5,001 a 15,000; R6 más de 15,000. «Sin rango» = gestiones, promesas o pagos de clientes que no están en la campaña elegida.',
+      'Entidad = cosecha del cliente tal cual está en la BD; si tiene más de una, la primera en orden alfabético (misma regla del Informe de KPIs).',
+      'Tipo de inicio de gestión = obligacion.Tipo_InicioGestion del cliente (el más frecuente entre sus obligaciones): 0 Ilocalizado, 1 Seguimiento, 2 Probable pago, 3 Convenio.',
+      'Gestiones de los tipos ' + D.meta.tipos.join(', ') + ' (los mismos del Informe de KPIs). Las gestiones se atribuyen al ejecutivo de la gestión; las promesas, al de la promesa, y los pagos, al del pago.',
+      'Definiciones: Gestiones = número de gestiones. Clientes gestionados = clientes distintos gestionados. Contactados = clientes distintos con contacto directo. Contactabilidad = Contactados ÷ Clientes gestionados. Intensidad = Gestiones ÷ Clientes gestionados. Promesas (clientes) = clientes distintos con promesa registrada (por la fecha de la gestión). Conversión = Promesas ÷ Contactados. Monto prometido = suma de los montos de las promesas. Cierre = clientes que prometieron y también pagaron en el período ÷ Contactados. Pagos (clientes) = clientes distintos con pago. Recaudo = suma de importes pagados. Ticket = Recaudo ÷ Pagos (clientes).',
+      'Cada fila se calcula con los clientes distintos de su propio conjunto: las subfilas no suman necesariamente la fila principal.',
+      'Sin gestión = clientes de la campaña en ese grupo que no tuvieron ninguna gestión (de los tipos del Informe de KPIs) en el período; no cuenta IVR ni SMS. Sin número = clientes del grupo sin ningún teléfono activo en Crm_Sistema (telefono.activo = 1 y eliminado = 0), gestionados o no. Salen en las filas de rango, entidad y tipo de inicio, y en la fila de rango de la tabla de prioridad (vista Rango › Prioridad); en ejecutivo, origen y prioridad del día no aplican («—»), porque un cliente sin gestión no tiene prioridad del día. Una entidad o tipo de inicio sin ninguna gestión igual aparece, para que se vean sus clientes sin gestión.' +
+        (filtroTel() ? '' : ' Estos datos no traen teléfonos: «Sin número» sale en «—» hasta actualizar desde la BD.'),
+      origen,
+      prioridadNota(),
+      'Semáforo (Contactados, Contactabilidad, Recaudo): escala de color por columna dentro de cada tabla; rojo = 0, ámbar = la mitad del máximo y verde = el valor más alto de la columna. Las filas de un mismo nivel se comparan entre sí; la fila Total no se colorea.',
+      'Último día con datos: ' + fechaTxt(D.meta.ultimo_dia) + '.',
+      'Comprobaciones: ' + (R.chequeo.ok ? 'OK' : 'FALLA') + ' — ' + R.chequeo.texto
+    ];
+  }
+
+  function filtroTel() { var c = D.camp[sel.value]; return !!(c && c.tel); }
+  function prioridadNota() {
+    var p = D.meta.prio || {};
+    var base = 'Prioridad del día = la que tenía el cliente en la lista del modelo vigente el día de cada gestión, promesa o pago: la lista de la noche anterior (antes del ' +
+      fechaTxt(p.noche_desde || '2026-11-02') + ', la de la tarde de las 16:00), de la campaña de ese día. «Pagó en el mes» = en esa lista el cliente ya tenía un pago del mes; ' +
+      '«No está en la lista» = el cliente no figura en la lista de ese día; «Sin lista ese día» = todavía no había lista del modelo (en octubre, antes del 22-10; en noviembre, el 1 y el 2).';
+    if (p.ok) return base + ' Fuente: fotos del modelo (' + p.listas + ' listas' + (p.carpeta ? ', ' + p.carpeta : '') + ').';
+    return base + ' No se encontraron las fotos del modelo: toda la tabla de prioridad sale como «Sin lista ese día» o «Sin dato».';
+  }
+
+  // ---------------------------------------------------------------- cálculo
+  function actualizar() {
+    var f = {camp: sel.value, desde: $('f-desde').value, hasta: $('f-hasta').value, rangos: new Set(elegidos)};
+    var c = D.meta.campanas[f.camp], msg = '';
+    if (!f.desde || !f.hasta || f.desde > f.hasta) msg = 'Revisa las fechas: «Desde» debe ser anterior o igual a «Hasta».';
+    else if (f.desde < c.desde || f.hasta > c.hasta) msg = 'Las fechas deben estar dentro de la campaña ' + f.camp + ' (' + fechaTxt(c.desde) + ' al ' + fechaTxt(c.hasta) + ').';
+    else if (!f.rangos.size) msg = 'Elige al menos un rango.';
+    if (msg) { aviso(msg, 'error'); return; }
+    if ($('aviso').className.indexOf('error') >= 0) aviso('');
+    if (f.hasta > D.meta.ultimo_dia) f.hasta = D.meta.ultimo_dia;
+    f.d0 = diaIdx(f.desde); f.d1 = diaIdx(f.hasta);
+    var R = MOTOR.calcular(D, f);
+    ultimo = R; filtroUltimo = f;
+    $('periodo').innerHTML = '<b>Campaña ' + esc(f.camp) + '</b> (' + esc(c.nombre) + ') · <b>' + fechaTxt(f.desde) + ' al ' + fechaTxt(f.hasta) + '</b> · Rangos: <b>' +
+      esc(rangosTxt(f.rangos)) + '</b> · Comprobaciones: ' + (R.chequeo.ok ? 'OK' : '<b style="color:#C0473B">FALLA</b>');
+    tarjetas(R);
+    render('t1', 'Rango / Entidad / Ejecutivo / Origen', R.t1, R.total);
+    render('t2', 'Rango / Tipo de inicio de gestión', R.t2, R.total);
+    pintarT3();
+    $('notas').innerHTML = notas(R, f).slice(1).map(function (t) { return '<p class="nota">' + esc(t) + '</p>'; }).join('');
+  }
+  var orden3 = 'rango';
+  var VISTAS3 = {
+    rango: {clave: 't3', col: 'Rango / Prioridad del día', hoja: 'Rango y prioridad', excel: 'Rango de monto campaña / Prioridad del día',
+            titulo: 'Por rango de monto campaña y prioridad del modelo (la que tenía el cliente el día de la gestión)'},
+    prio: {clave: 't3b', col: 'Prioridad del día / Rango', hoja: 'Prioridad y rango', excel: 'Prioridad del día / Rango de monto campaña',
+           titulo: 'Por prioridad del modelo (la que tenía el cliente el día de la gestión) y rango de monto campaña'}
+  };
+  function pintarT3() {
+    if (!ultimo || !ultimo.t3) return;
+    var v = VISTAS3[orden3];
+    $('titulo-t3').textContent = v.titulo;
+    document.querySelectorAll('#orden-t3 button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-orden') === orden3); });
+    render('t3', v.col, ultimo[v.clave], ultimo.total);
+  }
+  function exportar() {
+    if (!ultimo) return;
+    var v = VISTAS3[orden3], copia = {};
+    Object.keys(ultimo).forEach(function (k) { copia[k] = ultimo[k]; });
+    copia.t3 = ultimo[v.clave]; copia.t3titulo = v.excel; copia.t3hoja = v.hoja;
+    var partes = XLSX_MINI.libro(copia, notas(ultimo, filtroUltimo));
+    var blob = new Blob(partes, {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    var a = document.createElement('a'), f = filtroUltimo;
+    a.href = URL.createObjectURL(blob);
+    a.download = 'Evaluacion por Rango ' + f.camp + ' ' + f.desde + ' a ' + f.hasta + '.xlsx';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  }
+
+  // ---------------------------------------------------------------- datos en vivo
+  function traerDeBD() {
+    var b = $('b-bd');
+    if (!SERVIDO || b.disabled) return;
+    b.disabled = true; b.classList.add('cargando'); b.lastChild.textContent = ' Consultando la BD…';
+    aviso('Consultando bd_crm (solo lectura)… puede tardar un minuto.', 'ok');
+    fetch('/datos', {method: 'POST'}).then(function (r) { return r.json(); }).then(function (res) {
+      if (!res.ok) throw new Error(res.error || 'Error desconocido');
+      var camp = sel.value;
+      D = res.datos;
+      llenarCampanas(camp); fechasCampana(true); pintarEstado(); actualizar();
+      aviso('Datos actualizados desde la BD al ' + corteTxt() + ' (' + res.segundos + ' s). Quedaron guardados en el archivo.', 'ok');
+    }).catch(function (e) {
+      aviso('No se pudo actualizar desde la BD: ' + e.message + '. Se siguen mostrando los datos al ' + corteTxt() + '.', 'error');
+    }).then(function () { b.disabled = false; b.classList.remove('cargando'); b.lastChild.textContent = ' Actualizar desde la BD'; });
+  }
+  if (SERVIDO) {
+    var latido = function () { fetch('/latido', {method: 'POST'}).catch(function () {}); };
+    latido(); setInterval(latido, 10000);
+    window.addEventListener('pagehide', function () { if (navigator.sendBeacon) navigator.sendBeacon('/adios'); });
+  }
+
+  // ---------------------------------------------------------------- eventos
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    var td = t.closest ? t.closest('td.lab') : null;
+    if (td) { var tr = td.parentNode; if (tr.hasAttribute('data-kids')) { if (tr.hasAttribute('data-open')) cerrar(tr); else abrir(tr); } return; }
+    var pill = t.closest ? t.closest('#f-rangos button') : null;
+    if (pill) {
+      var r = Number(pill.getAttribute('data-r'));
+      if (ev.ctrlKey || ev.metaKey) { elegidos = new Set([r]); }
+      else if (elegidos.has(r)) { if (elegidos.size > 1) elegidos.delete(r); } else elegidos.add(r);
+      pintarRangos(); actualizar(); return;
+    }
+    var b = t.closest ? t.closest('button') : null;
+    if (!b) return;
+    if (b.getAttribute('data-orden')) { orden3 = b.getAttribute('data-orden'); pintarT3(); return; }
+    if (b.getAttribute('data-exp')) todo(b.getAttribute('data-exp'), true);
+    else if (b.getAttribute('data-col')) todo(b.getAttribute('data-col'), false);
+  });
+  sel.addEventListener('change', function () { fechasCampana(false); actualizar(); });
+  $('f-desde').addEventListener('change', actualizar);
+  $('f-hasta').addEventListener('change', actualizar);
+  $('b-xls').addEventListener('click', exportar);
+  $('b-bd').addEventListener('click', traerDeBD);
+  $('b-todos').addEventListener('click', function () { elegidos = new Set([1, 2, 3, 4, 5, 6, 0]); pintarRangos(); actualizar(); });
+  $('b-altos').addEventListener('click', function () { elegidos = new Set([5, 6]); pintarRangos(); actualizar(); });
+
+  llenarCampanas(null); fechasCampana(false); pintarRangos(); pintarEstado(); leyenda(); actualizar();
+})();
+</script>
+</body>
+</html>

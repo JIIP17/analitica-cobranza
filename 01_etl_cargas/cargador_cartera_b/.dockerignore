@@ -1,0 +1,8 @@
+.git
+__pycache__/
+*.pyc
+.env
+.env.local
+docs/
+tests/
+execute-local/

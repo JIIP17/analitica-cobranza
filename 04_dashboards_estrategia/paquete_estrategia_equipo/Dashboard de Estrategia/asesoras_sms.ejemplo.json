@@ -1,0 +1,95 @@
+{
+  "_version": 2,
+  "_LEEME": "EJEMPLO (va a GitHub, números FALSOS). Cópialo como asesoras_sms.json en esta misma carpeta y pon los números reales. Sin asesoras_sms.json el dashboard no exporta SMS. Un asesoras_sms.json v1 (solo \"operadores\") sigue funcionando.",
+  "_notas": {
+    "nro_asesora_principal": "número por defecto: «Asesora_Principal para todos», asesoras activas sin número y bolsa sin asesoras",
+    "carteras.*.default": "número de la bolsa de la cartera; vacío = nro_asesora_principal",
+    "carteras.*.personas": "v2: {idPersona: número}. Con la BD Crm_Sistema conectada, es el «ID» del checklist «Asesoras para el SMS». El número sigue a la persona aunque cambie de operador_id. Se busca primero aquí, luego en \"operadores\" y luego en \"por_nombre\"",
+    "carteras.*.operadores": "{operador_id: número}, como en v1. Es lo único que se usa sin conexión a la BD",
+    "carteras.*.por_nombre": "v2, opcional: {primer nombre: número}",
+    "Cartera_R.default": "BOLSA (op_id 82)",
+    "CARTERA_B_CASTIGO.default": "BOLSA (op_id 230)",
+    "CARTERA_A": "por idPersona (v2). Asesor_06 antes era Asesor_04; Asesor_05 antes era Asesor_02",
+    "CARTERA_G": "Cartera_G antiguo (cartera 31 dentro de bd_crm). Analista 2026-11-19: Asesor_17 (195) y Asesor_18 (206); antes Asesor_13 108 y Asesor_14 127",
+    "nombres": "{número: nombre} para el Resumen de estrategia; un número que no esté aquí sale sin nombre",
+    "cartera_g_asesoras": "Gestor_id -> asesora del dashboard Cartera_G (cartera_g.js); nombre vacío = el de la columna Asesor"
+  },
+  "nro_asesora_principal": "900000001",
+  "carteras": {
+    "CARTERA_H": {
+      "default": "",
+      "operadores": {}
+    },
+    "Cartera_R": {
+      "default": "900000002",
+      "operadores": {
+        "66": "900000003",
+        "67": "900000004"
+      }
+    },
+    "CARTERA_B_ACTIVA": {
+      "default": "900000005",
+      "operadores": {
+        "216": "900000006"
+      }
+    },
+    "CARTERA_B_CASTIGO": {
+      "default": "900000007",
+      "operadores": {
+        "231": "900000008",
+        "235": "900000009"
+      }
+    },
+    "CARTERA_A": {
+      "default": "",
+      "personas": {
+        "115": "900000010",
+        "310": "900000011",
+        "143": "900000012",
+        "314": "900000002",
+        "319": "900000013",
+        "318": "900000014",
+        "323": "900000015",
+        "272": "900000016",
+        "300": "900000017",
+        "259": "900000018"
+      }
+    },
+    "CARTERA_G": {
+      "default": "",
+      "operadores": {
+        "195": "900000019",
+        "206": "900000020"
+      }
+    }
+  },
+  "nombres": {
+    "900000021": "Asesora_Principal",
+    "900000022": "Asesor_12",
+    "900000023": "Asesor_11",
+    "900000024": "Asesor_13",
+    "900000025": "Asesor_14",
+    "900000026": "Asesor_01",
+    "900000002": "Asesor_03",
+    "900000027": "Asesor_06",
+    "900000028": "Asesor_05",
+    "900000029": "Asesor_15",
+    "900000030": "Asesor_07",
+    "900000031": "Asesor_08",
+    "900000032": "Asesor_10",
+    "900000033": "Asesor_09",
+    "900000034": "Asesor_16",
+    "900000035": "Asesor_17",
+    "900000036": "Asesor_18"
+  },
+  "cartera_g_asesoras": {
+    "195": {
+      "nombre": "Asesor_17",
+      "nro": "900000037"
+    },
+    "206": {
+      "nombre": "Asesor_18",
+      "nro": "900000038"
+    }
+  }
+}

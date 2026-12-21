@@ -1,0 +1,24 @@
+# Instalar una vez, en esta carpeta:  pip install -r requirements.txt
+#
+# pandas va FIJO en 2.3.3: la base de teléfonos (_base_telefonos\*.pkl) es un pickle de pandas y solo es
+# seguro leerlo y escribirlo con la misma versión. Con otra versión telefonos1.py avisa y no escribe nada
+# en la carpeta compartida (ver PANDAS_ESPERADO en telefonos1.py). Si algún día se cambia de versión,
+# se cambia aquí y en PANDAS_ESPERADO a la vez, y la corrida nocturna rehace las bases con PASOS 3.
+pandas==2.3.3
+numpy
+sqlalchemy
+pymysql
+python-dotenv
+
+# Dashboard (dashboard_masivo)
+flask
+openpyxl
+xlsxwriter
+
+# 03_scoring_telefonos.py y Generar_Tabla.py
+scipy
+matplotlib
+
+# Opcionales: pyarrow acelera la carga del dashboard; xgboost lo usa 03_scoring_telefonos.py si está.
+# pyarrow
+# xgboost

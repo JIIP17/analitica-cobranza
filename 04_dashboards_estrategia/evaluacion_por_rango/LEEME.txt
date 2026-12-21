@@ -1,0 +1,19 @@
+﻿Evaluación por rango de monto campaña · COD_AX-CARTERA_A (57)
+Equipo, 17-11-2026, pedido de Analista. Carpeta temporal para la evaluación de montos altos.
+
+CÓMO SE ABRE
+- Doble clic en «Abrir Evaluacion por Rango.vbs»: se abre la página en el navegador (http://127.0.0.1:5005/).
+- Botón «Actualizar desde la BD» (arriba a la derecha): trae los datos de bd_crm en ese momento. Solo SELECT,
+  en sesión de solo lectura, con las mismas consultas del Informe de KPIs y la conexión del .env de
+  KPI_Gestiones_diaria (no se copia). Tarda según la BD; al terminar, los datos quedan guardados dentro del .html.
+- «Evaluacion por Rango.html» también se abre solo (doble clic), sin conexión, con los últimos datos guardados;
+  así el botón de la BD queda desactivado.
+- Si algo falla: «Lanzar Evaluacion por Rango (ver detalle).bat» muestra el error; el registro queda en
+  evaluacion_rango.log.
+- El programa se apaga solo unos segundos después de cerrar la pestaña.
+
+ARCHIVOS
+- Evaluacion por Rango.html          la página (con los datos dentro)
+- servidor_evaluacion.py             página local y consultas a la BD (solo lectura)
+- Abrir Evaluacion por Rango.vbs     abre la página sin ventana negra
+- Lanzar Evaluacion por Rango (ver detalle).bat   lo mismo, con la ventana a la vista

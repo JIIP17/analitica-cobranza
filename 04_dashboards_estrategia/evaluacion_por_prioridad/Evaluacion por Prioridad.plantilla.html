@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evaluación por prioridad · Cartera_C Masiva (19)</title>
+<style>
+:root{--navy:#1F3864;--navy2:#2C3E54;--turq:#11A3B3;--turq-osc:#0B7F8C;--fondo:#F3F6F9;--borde:#DDE3EA;--texto:#1F2933;--gris:#52606D;}
+*{box-sizing:border-box;}
+body{margin:0;font-family:"Segoe UI",Arial,Helvetica,sans-serif;color:var(--texto);background:var(--fondo);font-size:13px;}
+.barra{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 22px;background:var(--navy);color:#FFFFFF;}
+.barra h1{margin:0;font-size:19px;font-weight:600;letter-spacing:.2px;}
+.barra .sub{font-size:12px;color:#C9D6E8;margin-top:2px;}
+.bd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.estado{display:flex;flex-direction:column;align-items:flex-end;font-size:12px;line-height:1.35;}
+.estado b{font-weight:600;}
+.estado .fuente{color:#C9D6E8;font-size:11px;}
+.punto{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7FD6DF;margin-right:6px;vertical-align:middle;}
+.b-bd{font:inherit;font-size:13px;font-weight:600;padding:8px 14px;border:0;border-radius:6px;background:var(--turq);color:#FFFFFF;cursor:pointer;white-space:nowrap;}
+.b-bd:hover{background:var(--turq-osc);}
+.b-bd[disabled]{background:#5E7391;color:#D7E0EC;cursor:not-allowed;}
+.b-bd .giro{display:inline-block;}
+.b-bd.cargando .giro{animation:giro 1s linear infinite;}
+@keyframes giro{to{transform:rotate(360deg);}}
+main{padding:16px 22px 28px;}
+.filtros{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 22px;background:#FFFFFF;border:1px solid var(--borde);border-radius:8px;padding:12px 16px;}
+.campo{display:flex;flex-direction:column;gap:5px;}
+.campo>label{font-size:11px;font-weight:600;color:var(--gris);text-transform:uppercase;letter-spacing:.4px;}
+.campo select,.campo input[type=date]{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--borde);border-radius:6px;background:#FFFFFF;color:var(--texto);height:32px;}
+.seg{display:inline-flex;border:1px solid var(--borde);border-radius:6px;overflow:hidden;background:#FFFFFF;height:32px;}
+.seg button{font:inherit;font-size:12px;font-weight:600;padding:0 11px;border:0;border-right:1px solid var(--borde);background:#FFFFFF;color:var(--gris);cursor:pointer;}
+.seg button:last-child{border-right:0;}
+.seg button.on{background:var(--turq);color:#FFFFFF;}
+.seg button:hover:not(.on){background:#EEF6F7;}
+.fila-rango{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.mini .seg-orden{vertical-align:middle;margin-right:6px;height:28px;}
+.mini .seg-orden button{margin:0;border:0;border-right:1px solid var(--borde);border-radius:0;height:28px;padding:0 11px;font-weight:600;}
+.mini .seg-orden button:last-child{border-right:0;}
+.mini .seg-orden button.on{background:var(--turq);color:#FFFFFF;}
+.atajos a{color:var(--turq-osc);font-weight:600;cursor:pointer;text-decoration:none;font-size:12px;}
+.atajos a:hover{text-decoration:underline;}
+.desc{font-size:12px;color:var(--gris);}
+.acciones{margin-left:auto;}
+.sec{font:inherit;font-size:13px;font-weight:600;padding:7px 14px;border:1px solid var(--navy);border-radius:6px;background:#FFFFFF;color:var(--navy);cursor:pointer;height:32px;}
+.sec:hover{background:#EEF2F8;}
+.aviso{margin:10px 0 0;padding:8px 12px;border-radius:6px;font-size:12px;display:none;}
+.aviso.error{display:block;background:#FDECEA;color:#9B2C22;border:1px solid #F4C7C1;}
+.aviso.ok{display:block;background:#E8F6F7;color:#0B5F69;border:1px solid #BFE5E9;}
+.periodo{margin:14px 0 8px;font-size:12px;color:var(--gris);}
+.periodo b{color:var(--texto);}
+.tarjetas{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:12px;margin-bottom:16px;}
+.tarjeta{background:#FFFFFF;border:1px solid var(--borde);border-radius:8px;padding:11px 14px;border-top:3px solid var(--turq);}
+.tarjeta .t{font-size:11px;font-weight:600;color:var(--gris);text-transform:uppercase;letter-spacing:.4px;}
+.tarjeta .v{font-size:22px;font-weight:700;color:var(--navy);margin:3px 0 2px;font-variant-numeric:tabular-nums;}
+.tarjeta .s{font-size:12px;color:var(--gris);}
+.bloque{background:#FFFFFF;border:1px solid var(--borde);border-radius:8px;padding:12px 14px 14px;margin-bottom:16px;}
+.cab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap;}
+.cab h3{margin:0;font-size:14px;color:var(--navy);}
+.mini button{font:inherit;font-size:12px;padding:4px 10px;margin-left:6px;border:1px solid var(--borde);border-radius:5px;background:#FFFFFF;color:var(--navy2);cursor:pointer;}
+.mini button:hover{background:#EEF2F8;}
+.tabla-env{overflow:auto;max-height:72vh;border:1px solid var(--borde);border-radius:6px;}
+table.kpi{border-collapse:separate;border-spacing:0;font-size:12px;font-variant-numeric:tabular-nums;width:max-content;min-width:100%;}
+table.kpi th{position:sticky;top:0;z-index:2;background:var(--navy);color:#FFFFFF;font-weight:600;text-align:center;padding:7px 9px;border-right:1px solid #33507F;white-space:nowrap;}
+table.kpi td{padding:5px 9px;border-bottom:1px solid #E6EBF1;border-right:1px solid #EEF1F5;text-align:right;white-space:nowrap;}
+table.kpi td.lab{text-align:left;min-width:240px;}
+tr.n1 td{background:#E8EDF4;font-weight:700;}
+tr.n2 td{background:#FFFFFF;}
+tr.n2 td.lab{font-weight:600;padding-left:24px;}
+tr.n3 td{background:#FFFFFF;}
+tr.n3 td.lab{padding-left:44px;}
+tr.n4 td{background:#F7F9FC;color:#3E4C59;}
+tr.n4 td.lab{padding-left:66px;}
+tr.tot td{background:#D5DEEA;font-weight:700;border-top:2px solid #AFC0D6;}
+tr[data-kids] td.lab{cursor:pointer;}
+tr.n2:hover td,tr.n3:hover td,tr.n4:hover td{filter:brightness(0.97);}
+span.fl{display:inline-block;width:16px;color:var(--turq-osc);}
+.leyenda{font-size:11px;color:var(--gris);margin:0 0 10px;}
+.chip{font-size:11px;font-weight:700;display:inline-block;padding:1px 7px;border-radius:3px;}
+details.notas{background:#FFFFFF;border:1px solid var(--borde);border-radius:8px;padding:10px 14px;}
+details.notas summary{cursor:pointer;font-weight:600;color:var(--navy);}
+.nota{font-size:11px;color:var(--gris);margin:6px 0 0;}
+.oculto{display:none;}
+@media (max-width:1100px){.tarjetas{grid-template-columns:repeat(3,minmax(150px,1fr));}}
+</style>
+</head>
+<body>
+<header class="barra">
+  <div>
+    <h1>Evaluación por prioridad</h1>
+    <div class="sub">Cartera_C Masiva · Cartera_R (19) · KPIs de cierre por prioridad del motor (P1–P4), entidad, ejecutivo, origen, tipo de inicio y rango de capital</div>
+  </div>
+  <div class="bd">
+    <div class="estado"><span><span class="punto"></span>Datos de la BD al <b id="corte"></b></span><span class="fuente" id="fuente"></span></div>
+    <button type="button" class="b-bd" id="b-bd"><span class="giro">⟳</span> Actualizar desde la BD</button>
+  </div>
+</header>
+<main>
+  <section class="filtros">
+    <div class="campo"><label for="f-camp">Campaña</label><select id="f-camp"></select></div>
+    <div class="campo"><label for="f-desde">Desde</label><input type="date" id="f-desde"></div>
+    <div class="campo"><label for="f-hasta">Hasta</label><input type="date" id="f-hasta"></div>
+    <div class="campo"><label>Prioridad</label>
+      <div class="fila-rango"><div class="seg" id="f-prios"></div>
+        <span class="atajos"><a id="b-conprio">Con prioridad</a> · <a id="b-p14">P1–P4</a> · <a id="b-todos">Todas</a></span></div>
+    </div>
+    <div class="campo"><label>Prioridad que cuenta</label>
+      <div class="seg" id="f-modo"><button type="button" data-modo="dia" class="on" title="La prioridad que tenía el cliente el día de cada gestión, promesa o pago">Del día</button><button type="button" data-modo="inicio" title="Una sola prioridad por cliente: la de la lista vigente el día «Desde»">Al inicio del período</button></div>
+    </div>
+    <div class="acciones"><button type="button" class="sec" id="b-xls">Exportar a Excel</button></div>
+  </section>
+  <div class="aviso" id="aviso"></div>
+  <p class="periodo" id="periodo"></p>
+  <section class="tarjetas" id="tarjetas"></section>
+  <section class="bloque">
+    <div class="cab"><h3>Por prioridad, entidad (cosecha), ejecutivo y origen</h3>
+      <div class="mini"><button type="button" data-exp="t1">Expandir todo</button><button type="button" data-col="t1">Contraer todo</button></div></div>
+    <div class="tabla-env"><table class="kpi" id="t1"></table></div>
+  </section>
+  <section class="bloque">
+    <div class="cab"><h3>Por prioridad y tipo de inicio de gestión</h3>
+      <div class="mini"><button type="button" data-exp="t2">Expandir todo</button><button type="button" data-col="t2">Contraer todo</button></div></div>
+    <div class="tabla-env"><table class="kpi" id="t2"></table></div>
+  </section>
+  <section class="bloque">
+    <div class="cab"><h3 id="titulo-t3">Por prioridad y rango de capital</h3>
+      <div class="mini"><span class="seg seg-orden" id="orden-t3"><button type="button" data-orden="prio" class="on">Prioridad › Rango</button><button type="button" data-orden="rango">Rango › Prioridad</button></span>
+        <button type="button" data-exp="t3">Expandir todo</button><button type="button" data-col="t3">Contraer todo</button></div></div>
+    <div class="tabla-env"><table class="kpi" id="t3"></table></div>
+  </section>
+  <section class="bloque">
+    <div class="cab"><h3>Listas del motor de la campaña (clientes por prioridad en cada lista)</h3></div>
+    <div class="tabla-env"><table class="kpi" id="t4"></table></div>
+  </section>
+  <p class="leyenda" id="leyenda"></p>
+  <details class="notas"><summary>Notas y definiciones</summary><div id="notas"></div></details>
+</main>
+<script id="datos" type="application/json">{}</script>
+<script id="motor">
+var MOTOR = (function () {
+  'use strict';
+  var PRIORIDADES = {1: 'P1', 2: 'P2', 3: 'P3', 4: 'P4', 5: 'Pagó en el mes', 6: 'Sin celular', 0: 'Sin lista ese día', 7: 'Fuera de la campaña'};
+  var PRIO_CORTO = {1: 'P1', 2: 'P2', 3: 'P3', 4: 'P4', 5: 'Pagó', 6: 'Sin celular', 0: 'Sin lista', 7: 'Fuera'};
+  var PRIO_ORDEN = [1, 2, 3, 4, 5, 6, 0, 7];
+  var CON_PRIORIDAD = [1, 2, 3, 4, 5];
+  var RANGOS = {1: 'R1 · hasta S/ 500', 2: 'R2 · 501–1,000', 3: 'R3 · 1,001–3,000', 4: 'R4 · 3,001–5,000',
+                5: 'R5 · 5,001–15,000', 6: 'R6 · más de 15,000', 0: 'Sin rango'};
+  var RANGO_ORDEN = [1, 2, 3, 4, 5, 6, 0];
+  var ORIGENES = [[3, 'Marcador'], [2, 'Estrategia'], [1, 'Segmentación'], [4, 'Alarmas'], [6, 'Búsqueda'],
+                  [5, 'Inbounds'], [7, 'Negociación'], [0, 'Sin origen']];
+  var TIPOS_INICIO = {'0': '0 · Ilocalizado', '1': '1 · Seguimiento', '2': '2 · Probable pago', '3': '3 · Convenio', '-1': 'Sin dato'};
+  var LETRAS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  var COLS = [
+    ['universo', 'Clientes en la prioridad', 'int'], ['gestiones', 'Gestiones', 'int'], ['clientes', 'Clientes gestionados', 'int'],
+    ['cobertura', 'Cobertura', 'pct0'], ['sin_gestion', 'Sin gestión', 'int'], ['sin_numero', 'Sin clasificación', 'int'],
+    ['contactados', 'Contactados', 'int'], ['contactabilidad', 'Contactabilidad', 'pct0'], ['intensidad', 'Intensidad', 'dec2'],
+    ['conversion', 'Conversión', 'pct1'], ['promesas', 'Promesas (clientes)', 'int'], ['monto', 'Monto prometido', 'money'],
+    ['cierre', 'Cierre', 'pct1'], ['pagos', 'Pagos (clientes)', 'int'], ['tasa_pago', 'Tasa de pago', 'pct3'],
+    ['recaudo', 'Recaudo', 'money'], ['part_rec', '% del recaudo', 'pct1'], ['ticket', 'Ticket', 'money']];
+  var SEMAFORO = ['cobertura', 'contactabilidad', 'tasa_pago', 'recaudo'];
+  var SIN_EN_ORIGEN_PAGOS = ['cierre', 'pagos', 'tasa_pago', 'recaudo', 'part_rec', 'ticket'];
+  var ROJO = 'C0473B', AMBAR = 'E0892B', VERDE = '2E7D32', TXT_CLARO = 'FFFFFF', TXT_OSCURO = '1F2933';
+
+  function nodo() { return {g: 0, cli: new Set(), con: new Set(), pro: new Set(), monto: 0, pag: new Set(), rec: 0, hijos: new Map()}; }
+  function hijo(n, k) { var h = n.hijos.get(k); if (!h) { h = nodo(); n.hijos.set(k, h); } return h; }
+  function div(a, b) { return b ? a / b : null; }
+
+  function kpis(n, esOrigen, recTotal) {
+    var cierre = 0, u = n.uni;
+    n.pro.forEach(function (i) { if (n.pag.has(i)) cierre++; });
+    var k = {gestiones: n.g, clientes: n.cli.size, contactados: n.con.size, contactabilidad: div(n.con.size, n.cli.size),
+             intensidad: div(n.g, n.cli.size), conversion: div(n.pro.size, n.con.size), promesas: n.pro.size, monto: n.monto,
+             cierre: div(cierre, n.con.size), pagos: n.pag.size, recaudo: n.rec, ticket: div(n.rec, n.pag.size),
+             part_rec: div(n.rec, recTotal),
+             universo: u ? u.cli : null, sin_gestion: u ? u.sg : null, sin_numero: (u && u.tel) ? u.sn : null,
+             cobertura: u ? div(u.cli - u.sg, u.cli) : null, tasa_pago: u ? div(n.pag.size, u.cli) : null};
+    if (esOrigen) SIN_EN_ORIGEN_PAGOS.forEach(function (c) { k[c] = null; });
+    return k;
+  }
+
+  // ---------------------------------------------------------------- datos de una campaña (se arman una sola vez)
+  function prep(D, c) {
+    D._prep = D._prep || {};
+    if (D._prep[c]) return D._prep[c];
+    var N = D.meta.n, dc = D.camp[c], n = dc.n, j, acc = 0;
+    var idx = new Int32Array(n), pos = new Int32Array(N).fill(-1);
+    for (j = 0; j < n; j++) { acc += dc.didx[j]; idx[j] = acc; pos[acc] = j; }
+    var rng = new Int8Array(n), cos = new Int16Array(n), tipo = new Int8Array(n), tel = new Uint8Array(n);
+    var hayTel = !!(dc.tel && dc.tel.length === n);
+    for (j = 0; j < n; j++) {
+      rng[j] = dc.rng.charCodeAt(j) - 48;
+      var ch = dc.cos.charAt(j); cos[j] = ch === '-' ? -1 : LETRAS.indexOf(ch);
+      var t = dc.tipo.charAt(j); tipo[j] = t === '-' ? -1 : (t.charCodeAt(0) - 48);
+      tel[j] = hayTel && dc.tel.charCodeAt(j) === 49 ? 1 : 0;
+    }
+    var listas = [], prev = null;
+    dc.listas.forEach(function (L) {
+      var a, q;
+      if (L.todo !== undefined) { a = new Uint8Array(n); for (q = 0; q < n; q++) a[q] = L.todo.charCodeAt(q) - 48; }
+      else { a = prev.slice(); for (q = 0; q < L.cambios.length; q += 2) a[L.cambios[q]] = L.cambios[q + 1]; }
+      listas.push({vig: L.vig, fecha: L.fecha, a: a}); prev = a;
+    });
+    D._prep[c] = {n: n, idx: idx, pos: pos, rng: rng, cos: cos, tipo: tipo, tel: tel, hayTel: hayTel, cap: dc.cap, listas: listas};
+    return D._prep[c];
+  }
+  function listaEn(pp, d) {   // la última lista vigente el día d (o null si todavía no había)
+    var L = null;
+    for (var k = 0; k < pp.listas.length && pp.listas[k].vig <= d; k++) L = pp.listas[k];
+    return L;
+  }
+
+  function mezclar(a, b, t) {
+    var s = '';
+    for (var q = 0; q < 6; q += 2) {
+      var x = parseInt(a.substr(q, 2), 16), y = parseInt(b.substr(q, 2), 16);
+      var v = Math.round(x + (y - x) * t);
+      s += (v < 16 ? '0' : '') + v.toString(16).toUpperCase();
+    }
+    return s;
+  }
+  function colorEscala(v, max) {
+    if (v === null || v === undefined) return null;
+    var t = (max && max > 0) ? Math.min(Math.max(v / max, 0), 1) : 0;
+    var f = t <= 0.5 ? mezclar(ROJO, AMBAR, t / 0.5) : mezclar(AMBAR, VERDE, (t - 0.5) / 0.5);
+    var r = parseInt(f.substr(0, 2), 16), g = parseInt(f.substr(2, 2), 16), b = parseInt(f.substr(4, 2), 16);
+    return [f, (0.299 * r + 0.587 * g + 0.114 * b > 140) ? TXT_OSCURO : TXT_CLARO];
+  }
+  function semaforo(filas) {
+    var porNivel = {};
+    (function rec(fs) { fs.forEach(function (f) { (porNivel[f.nivel] = porNivel[f.nivel] || []).push(f); rec(f.hijos); }); })(filas);
+    Object.keys(porNivel).forEach(function (nv) {
+      var fs = porNivel[nv];
+      SEMAFORO.forEach(function (c) {
+        var max = null;
+        fs.forEach(function (f) { var v = f.k[c]; if (v !== null && v !== undefined && (max === null || v > max)) max = v; });
+        fs.forEach(function (f) { var col = colorEscala(f.k[c], max); if (col) { f.sem = f.sem || {}; f.sem[c] = col; } });
+      });
+    });
+  }
+
+  function fmt(v, t) {
+    if (v === null || v === undefined) return '—';
+    if (t === 'int') return Math.round(v).toLocaleString('en-US');
+    if (t === 'pct0') return Math.round(v * 100) + '%';
+    if (t === 'pct1') return (v * 100).toFixed(1) + '%';
+    if (t === 'pct3') return (v * 100).toFixed(3) + '%';
+    if (t === 'dec2') return v.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    return 'S/ ' + Math.round(v).toLocaleString('en-US');
+  }
+
+  // f = {camp, d0, d1, prios: Set de códigos, modo: 'dia' | 'inicio'}
+  function calcular(D, f) {
+    var N = D.meta.n, pp = prep(D, f.camp), j, i, r, q, rg, a, b, e, n2, n3, x, ruta, p;
+    var L0 = null;
+    if (f.modo === 'inicio') {
+      L0 = listaEn(pp, f.d0);
+      if (!L0) for (j = 0; j < pp.listas.length; j++) if (pp.listas[j].vig >= f.d0 && pp.listas[j].vig <= f.d1) { L0 = pp.listas[j]; break; }
+    }
+    function prioDe(i, d) {
+      var k = pp.pos[i];
+      if (k < 0) return 7;                       // el cliente no está en la campaña elegida
+      var L = f.modo === 'inicio' ? L0 : listaEn(pp, d);
+      if (!L) return 0;
+      return L.a[k];                             // 6 = no está en la lista de esa noche (no tiene celular activo)
+    }
+    function rgDe(i) { var k = pp.pos[i]; return k < 0 ? 0 : pp.rng[k]; }
+    function cosDe(i) { var k = pp.pos[i]; return k < 0 ? -1 : pp.cos[k]; }
+    function tipoDe(i) { var k = pp.pos[i]; return k < 0 ? -1 : pp.tipo[k]; }
+    var T1 = nodo(), T2 = nodo(), T3 = nodo(), T3b = nodo(), sumaPagos = 0;
+    var gest = new Uint8Array(N);   // por cliente: en qué prioridades (bits) tuvo gestión en el período
+    function rutaBase(i, q) {
+      rg = rgDe(i); a = hijo(T1, q); b = hijo(a, cosDe(i)); n2 = hijo(T2, q); n3 = hijo(T3, q); x = hijo(T3b, rg);
+      return [T1, a, b, T2, n2, hijo(n2, tipoDe(i)), T3, n3, hijo(n3, rg), T3b, x, hijo(x, q)];
+    }
+    for (j = 0; j < D.G.length; j++) {
+      r = D.G[j]; if (r[0] < f.d0 || r[0] > f.d1) continue;
+      i = r[1]; q = prioDe(i, r[0]); if (!f.prios.has(q)) continue;
+      gest[i] |= (1 << q);
+      ruta = rutaBase(i, q); e = hijo(b, r[2]); ruta.push(e, hijo(e, r[4]));
+      for (p = 0; p < ruta.length; p++) { ruta[p].g += r[5]; ruta[p].cli.add(i); if (r[3]) ruta[p].con.add(i); }
+    }
+    for (j = 0; j < D.K.length; j++) {
+      r = D.K[j]; if (r[0] < f.d0 || r[0] > f.d1) continue;
+      i = r[1]; q = prioDe(i, r[0]); if (!f.prios.has(q)) continue;
+      ruta = rutaBase(i, q); e = hijo(b, r[2]); ruta.push(e, hijo(e, r[4]));
+      for (p = 0; p < ruta.length; p++) { ruta[p].pro.add(i); ruta[p].monto += r[3]; }
+    }
+    for (j = 0; j < D.P.length; j++) {
+      r = D.P[j]; if (r[0] < f.d0 || r[0] > f.d1) continue;
+      i = r[1]; q = prioDe(i, r[0]); if (!f.prios.has(q)) continue;
+      sumaPagos += r[3];
+      ruta = rutaBase(i, q); ruta.push(hijo(b, r[2]));
+      for (p = 0; p < ruta.length; p++) { ruta[p].pag.add(i); ruta[p].rec += r[3]; }
+    }
+    // universo: clientes de la campaña en las prioridades elegidas. «Del día»: el cliente cuenta en cada prioridad que
+    // tuvo algún día del período; «Al inicio»: solo en la de la lista vigente el día «Desde».
+    var sel = 0; f.prios.forEach(function (c) { sel |= (1 << c); });
+    var tramos = [], sinLista = false;
+    if (f.modo === 'dia') {
+      sinLista = !pp.listas.length || pp.listas[0].vig > f.d0;
+      for (j = 0; j < pp.listas.length; j++) {
+        var hasta = j + 1 < pp.listas.length ? pp.listas[j + 1].vig - 1 : Infinity;
+        if (pp.listas[j].vig <= f.d1 && hasta >= f.d0) tramos.push(pp.listas[j].a);
+      }
+    }
+    var uni = {clientes: 0, cap: 0, sg: 0, sn: 0, tel: pp.hayTel};
+    function suma(nd, j, sinGestion) {
+      var u = nd.uni || (nd.uni = {cli: 0, sg: 0, sn: 0, tel: pp.hayTel});
+      u.cli++; if (sinGestion) u.sg++; if (!pp.tel[j]) u.sn++;
+    }
+    for (j = 0; j < pp.n; j++) {
+      var m = 0;
+      if (f.modo === 'inicio') m = 1 << (L0 ? L0.a[j] : 0);
+      else { if (sinLista) m = 1; for (var t = 0; t < tramos.length; t++) m |= 1 << tramos[t][j]; }
+      m &= sel; if (!m) continue;
+      i = pp.idx[j]; rg = pp.rng[j];
+      var nada = !(gest[i] & m);
+      uni.clientes++; uni.cap += pp.cap[j]; if (nada) uni.sg++; if (!pp.tel[j]) uni.sn++;
+      suma(T1, j, nada); x = hijo(T3b, rg); suma(x, j, nada);
+      for (q = 0; q < 8; q++) {
+        if (!(m & (1 << q))) continue;
+        var sg = !(gest[i] & (1 << q));
+        a = hijo(T1, q); suma(a, j, sg); suma(hijo(a, pp.cos[j]), j, sg);
+        n2 = hijo(T2, q); suma(n2, j, sg); suma(hijo(n2, pp.tipo[j]), j, sg);
+        n3 = hijo(T3, q); suma(n3, j, sg); suma(hijo(n3, rg), j, sg);
+        suma(hijo(x, q), j, sg);
+      }
+    }
+    var lab = {
+      prio: function (k) { return PRIORIDADES[k] || ('Prioridad ' + k); },
+      rango: function (k) { return RANGOS[k]; },
+      cos: function (k) { return k < 0 ? 'Sin cosecha' : D.cosechas[k]; },
+      agente: function (k) { return D.agentes[String(k)] || ('Agente ' + k); },
+      origen: function (k) { for (var o = 0; o < ORIGENES.length; o++) if (ORIGENES[o][0] === k) return ORIGENES[o][1]; return 'Origen ' + k; },
+      tipo: function (k) { return TIPOS_INICIO[String(k)] || ('Tipo ' + k); }
+    };
+    function ordPrio(x, y) { return PRIO_ORDEN.indexOf(x) - PRIO_ORDEN.indexOf(y); }
+    function ordRango(x, y) { return RANGO_ORDEN.indexOf(x) - RANGO_ORDEN.indexOf(y); }
+    function ordGest(lf) {
+      return function (x, y, hx, hy) {
+        if ((x < 0) !== (y < 0)) return x < 0 ? 1 : -1;
+        return (hy.g - hx.g) || (hy.pro.size - hx.pro.size) || (hy.pag.size - hx.pag.size) ||
+               ((hy.uni ? hy.uni.cli : 0) - (hx.uni ? hx.uni.cli : 0)) || lf(x).localeCompare(lf(y), 'es');
+      };
+    }
+    function posOrigen(k) { for (var o = 0; o < ORIGENES.length; o++) if (ORIGENES[o][0] === k) return o; return 100 + k; }
+    function ordOrigen(x, y) { return posOrigen(x) - posOrigen(y); }
+    function ordTipo(x, y) { return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); }
+    var recTotal = T1.rec;
+    function construir(padre, specs, nivel) {
+      var s = specs[nivel]; if (!s) return [];
+      var keys = Array.from(padre.hijos.keys());
+      keys.sort(function (x, y) { return s.ord(x, y, padre.hijos.get(x), padre.hijos.get(y)); });
+      return keys.map(function (k) {
+        var h = padre.hijos.get(k);
+        return {label: s.lab(k), clave: k, k: kpis(h, !!s.origen, recTotal), nivel: nivel + 1, hijos: construir(h, specs, nivel + 1)};
+      });
+    }
+    var t1 = construir(T1, [{lab: lab.prio, ord: ordPrio}, {lab: lab.cos, ord: ordGest(lab.cos)},
+                            {lab: lab.agente, ord: ordGest(lab.agente)}, {lab: lab.origen, ord: ordOrigen, origen: true}], 0);
+    var t2 = construir(T2, [{lab: lab.prio, ord: ordPrio}, {lab: lab.tipo, ord: ordTipo}], 0);
+    var t3 = construir(T3, [{lab: lab.prio, ord: ordPrio}, {lab: lab.rango, ord: ordRango}], 0);
+    var t3b = construir(T3b, [{lab: lab.rango, ord: ordRango}, {lab: lab.prio, ord: ordPrio}], 0);
+    semaforo(t1); semaforo(t2); semaforo(t3); semaforo(t3b);
+    var total = kpis(T1, false, recTotal);
+    // comprobaciones: gestiones y recaudo por prioridad suman el total en las 4 vistas; recaudo = suma de pagos
+    var ok = Math.abs(sumaPagos - total.recaudo) < 0.01, sumaU = 0;
+    [t1, t2, t3, t3b].forEach(function (t) {
+      var sg = 0, sr = 0; t.forEach(function (z) { sg += z.k.gestiones; sr += z.k.recaudo; });
+      ok = ok && sg === total.gestiones && Math.abs(sr - total.recaudo) < 0.01;
+    });
+    t1.forEach(function (z) { sumaU += z.k.universo || 0; });
+    if (f.modo === 'inicio') ok = ok && sumaU === uni.clientes; else ok = ok && sumaU >= uni.clientes;
+    return {t1: t1, t2: t2, t3: t3, t3b: t3b, total: total, universo: uni, lista0: L0,
+            chequeo: {ok: ok, texto: 'gestiones y recaudo por prioridad = total (' + fmt(total.gestiones, 'int') + ' gestiones; ' +
+                      fmt(total.recaudo, 'money') + ' = suma de pagos del período) en las 4 tablas; clientes por prioridad ' +
+                      (f.modo === 'inicio' ? '= ' : '≥ ') + 'clientes de la campaña en las prioridades elegidas (' + fmt(uni.clientes, 'int') + ').'}};
+  }
+
+  return {calcular: calcular, fmt: fmt, colorEscala: colorEscala, COLS: COLS, PRIORIDADES: PRIORIDADES,
+          PRIO_CORTO: PRIO_CORTO, PRIO_ORDEN: PRIO_ORDEN, CON_PRIORIDAD: CON_PRIORIDAD, SEMAFORO: SEMAFORO, prep: prep, listaEn: listaEn};
+})();
+
+var XLSX_MINI = (function () {
+  'use strict';
+  var enc = new TextEncoder();
+  var TABLA = (function () {
+    var t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; }
+    return t;
+  })();
+  function crc32(b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = TABLA[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zip(archivos) {
+    var partes = [], central = [], offset = 0;
+    archivos.forEach(function (f) {
+      var nombre = enc.encode(f.nombre), datos = enc.encode(f.texto), crc = crc32(datos);
+      var lh = new Uint8Array(30 + nombre.length), v = new DataView(lh.buffer);
+      v.setUint32(0, 0x04034b50, true); v.setUint16(4, 20, true); v.setUint16(6, 0x0800, true); v.setUint16(8, 0, true);
+      v.setUint16(10, 0, true); v.setUint16(12, 0x21, true); v.setUint32(14, crc, true); v.setUint32(18, datos.length, true);
+      v.setUint32(22, datos.length, true); v.setUint16(26, nombre.length, true); v.setUint16(28, 0, true); lh.set(nombre, 30);
+      partes.push(lh, datos);
+      var ch = new Uint8Array(46 + nombre.length), w = new DataView(ch.buffer);
+      w.setUint32(0, 0x02014b50, true); w.setUint16(4, 20, true); w.setUint16(6, 20, true); w.setUint16(8, 0x0800, true);
+      w.setUint16(10, 0, true); w.setUint16(12, 0, true); w.setUint16(14, 0x21, true); w.setUint32(16, crc, true);
+      w.setUint32(20, datos.length, true); w.setUint32(24, datos.length, true); w.setUint16(28, nombre.length, true);
+      w.setUint16(30, 0, true); w.setUint16(32, 0, true); w.setUint16(34, 0, true); w.setUint16(36, 0, true);
+      w.setUint32(38, 0, true); w.setUint32(42, offset, true); ch.set(nombre, 46);
+      central.push(ch); offset += lh.length + datos.length;
+    });
+    var tam = 0; central.forEach(function (c) { tam += c.length; });
+    var fin = new Uint8Array(22), e = new DataView(fin.buffer);
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, archivos.length, true); e.setUint16(10, archivos.length, true);
+    e.setUint32(12, tam, true); e.setUint32(16, offset, true);
+    return partes.concat(central, [fin]);
+  }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function Estilos() {
+    this.fonts = []; this.fontIdx = {}; this.fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'];
+    this.fillIdx = {}; this.fmts = []; this.fmtIdx = {'General': 0, '#,##0': 3, '0%': 9, '0.00': 2}; this.xfs = []; this.xfIdx = {};
+    this.font(false, null); this.xf({});
+  }
+  Estilos.prototype.font = function (b, color) {
+    var k = (b ? 'b' : 'n') + '|' + (color || '');
+    if (!(k in this.fontIdx)) {
+      this.fontIdx[k] = this.fonts.length;
+      this.fonts.push('<font>' + (b ? '<b/>' : '') + '<sz val="10"/>' + (color ? '<color rgb="FF' + color + '"/>' : '') + '<name val="Arial"/></font>');
+    }
+    return this.fontIdx[k];
+  };
+  Estilos.prototype.fill = function (color) {
+    if (!color) return 0;
+    if (!(color in this.fillIdx)) {
+      this.fillIdx[color] = this.fills.length;
+      this.fills.push('<fill><patternFill patternType="solid"><fgColor rgb="FF' + color + '"/><bgColor indexed="64"/></patternFill></fill>');
+    }
+    return this.fillIdx[color];
+  };
+  Estilos.prototype.fmt = function (codigo) {
+    if (!codigo) return 0;
+    if (!(codigo in this.fmtIdx)) { this.fmtIdx[codigo] = 164 + this.fmts.length; this.fmts.push(codigo); }
+    return this.fmtIdx[codigo];
+  };
+  Estilos.prototype.xf = function (s) {
+    var fo = this.font(!!s.b, s.color), fi = this.fill(s.fill), nf = this.fmt(s.fmt), bo = s.borde ? 1 : 0;
+    var al = s.al || '', ind = s.ind || 0, wr = s.wrap ? 1 : 0;
+    var k = [fo, fi, nf, bo, al, ind, wr].join('|');
+    if (!(k in this.xfIdx)) {
+      this.xfIdx[k] = this.xfs.length;
+      var alin = (al || ind || wr) ? '<alignment' + (al ? ' horizontal="' + al + '"' : '') + (ind ? ' indent="' + ind + '"' : '') +
+                 (wr ? ' vertical="center" wrapText="1"' : '') + '/>' : '';
+      this.xfs.push('<xf numFmtId="' + nf + '" fontId="' + fo + '" fillId="' + fi + '" borderId="' + bo + '" xfId="0"' +
+                    (nf ? ' applyNumberFormat="1"' : '') + ' applyFont="1"' + (fi ? ' applyFill="1"' : '') + (bo ? ' applyBorder="1"' : '') +
+                    (alin ? ' applyAlignment="1">' + alin + '</xf>' : '/>'));
+    }
+    return this.xfIdx[k];
+  };
+  Estilos.prototype.xml = function () {
+    var borde = '<left style="thin"><color rgb="FFD9DFE8"/></left><right style="thin"><color rgb="FFD9DFE8"/></right>' +
+                '<top style="thin"><color rgb="FFD9DFE8"/></top><bottom style="thin"><color rgb="FFD9DFE8"/></bottom><diagonal/>';
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      (this.fmts.length ? '<numFmts count="' + this.fmts.length + '">' + this.fmts.map(function (c, i) { return '<numFmt numFmtId="' + (164 + i) + '" formatCode="' + esc(c) + '"/>'; }).join('') + '</numFmts>' : '') +
+      '<fonts count="' + this.fonts.length + '">' + this.fonts.join('') + '</fonts>' +
+      '<fills count="' + this.fills.length + '">' + this.fills.join('') + '</fills>' +
+      '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>' + borde + '</border></borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+      '<cellXfs count="' + this.xfs.length + '">' + this.xfs.join('') + '</cellXfs>' +
+      '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  };
+  function col(i) { return String.fromCharCode(65 + i); }
+  function celdaTexto(ref, s, texto) { return '<c r="' + ref + '" s="' + s + '" t="inlineStr"><is><t xml:space="preserve">' + esc(texto) + '</t></is></c>'; }
+  function celdaNum(ref, s, v) { return '<c r="' + ref + '" s="' + s + '"><v>' + v + '</v></c>'; }
+  function hoja(filasXml, opciones) {
+    var o = opciones || {};
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      (o.outline ? '<sheetPr><outlinePr summaryBelow="0"/></sheetPr>' : '') +
+      (o.congelar ? '<sheetViews><sheetView workbookViewId="0"><pane xSplit="1" ySplit="1" topLeftCell="B2" activePane="bottomRight" state="frozen"/><selection pane="bottomRight" activeCell="B2" sqref="B2"/></sheetView></sheetViews>' : '<sheetViews><sheetView workbookViewId="0"/></sheetViews>') +
+      '<sheetFormatPr defaultRowHeight="15"' + (o.outline ? ' outlineLevelRow="' + o.outline + '"' : '') + '/>' +
+      (o.anchos ? '<cols>' + o.anchos.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('') + '</cols>' : '') +
+      '<sheetData>' + filasXml.join('') + '</sheetData></worksheet>';
+  }
+  var FORMATOS = {'int': '#,##0', 'pct0': '0%', 'pct1': '0.0%', 'pct3': '0.000%', 'dec2': '0.00', 'money': '"S/ "#,##0'};
+  var RELLENO = {1: 'E8EDF4', tot: 'D5DEEA'};
+  function hojaTabla(est, titulo, filas, total, maxNivel) {
+    var COLS = MOTOR.COLS, xml = [], r = 1, cab = est.xf({b: true, color: 'FFFFFF', fill: '1F3864', borde: true, al: 'center', wrap: true});
+    var cel = [celdaTexto('A1', cab, titulo)];
+    COLS.forEach(function (c, i) { cel.push(celdaTexto(col(i + 1) + '1', cab, c[1])); });
+    xml.push('<row r="1" ht="32" customHeight="1">' + cel.join('') + '</row>');
+    function escribir(f, nivel, tipoFila) {
+      r++;
+      var negrita = tipoFila !== 'sub', fondo = tipoFila === 'tot' ? RELLENO.tot : (nivel === 1 ? RELLENO[1] : null);
+      var cs = [celdaTexto('A' + r, est.xf({b: negrita || nivel === 2, fill: fondo, borde: true, al: 'left', ind: 2 * Math.max(nivel - 1, 0)}), f.label)];
+      COLS.forEach(function (c, i) {
+        var v = f.k[c[0]], s = f.sem && f.sem[c[0]];
+        var st = s ? est.xf({b: true, color: s[1], fill: s[0], fmt: FORMATOS[c[2]], borde: true, al: 'right'})
+                   : est.xf({b: negrita, fill: fondo, fmt: FORMATOS[c[2]], borde: true, al: 'right'});
+        cs.push(v === null || v === undefined ? celdaTexto(col(i + 1) + r, st, '—') : celdaNum(col(i + 1) + r, st, v));
+      });
+      xml.push('<row r="' + r + '"' + (nivel > 1 ? ' outlineLevel="' + (nivel - 1) + '"' : '') + '>' + cs.join('') + '</row>');
+    }
+    (function rec(fs) { fs.forEach(function (f) { escribir(f, f.nivel, f.nivel === 1 ? 'main' : 'sub'); rec(f.hijos); }); })(filas);
+    escribir({label: 'Total', k: total}, 1, 'tot');
+    var anchos = [44]; COLS.forEach(function (c) { anchos.push(Math.max(13, Math.min(20, c[1].length + 3))); });
+    return hoja(xml, {outline: maxNivel - 1, congelar: true, anchos: anchos});
+  }
+  function hojaSimple(est, cab, filas, anchos) {
+    var h = est.xf({b: true, color: 'FFFFFF', fill: '1F3864', borde: true, al: 'center', wrap: true});
+    var xml = ['<row r="1" ht="32" customHeight="1">' + cab.map(function (t, i) { return celdaTexto(col(i) + '1', h, t); }).join('') + '</row>'];
+    filas.forEach(function (f, n) {
+      var r = n + 2;
+      xml.push('<row r="' + r + '">' + f.map(function (v, i) {
+        if (typeof v === 'number') return celdaNum(col(i) + r, est.xf({fmt: '#,##0', borde: true, al: 'right'}), v);
+        return celdaTexto(col(i) + r, est.xf({borde: true, al: i ? 'right' : 'left'}), v === null || v === undefined ? '—' : v);
+      }).join('') + '</row>');
+    });
+    return hoja(xml, {congelar: true, anchos: anchos});
+  }
+  // hojas: [{nombre, tipo: 'tabla'|'simple'|'notas', ...}]
+  function libro(hojasDef) {
+    var est = new Estilos(), sn = est.xf({}), sb = est.xf({b: true});
+    var nombres = [], hojas = [];
+    hojasDef.forEach(function (h) {
+      nombres.push(h.nombre);
+      if (h.tipo === 'tabla') hojas.push(hojaTabla(est, h.titulo, h.filas, h.total, h.niveles));
+      else if (h.tipo === 'simple') hojas.push(hojaSimple(est, h.cab, h.filas, h.anchos));
+      else hojas.push(hoja(h.textos.map(function (t, i) { return '<row r="' + (i + 1) + '">' + celdaTexto('A' + (i + 1), i === 0 ? sb : sn, t) + '</row>'; }), {anchos: [160]}));
+    });
+    var archivos = [
+      {nombre: '[Content_Types].xml', texto: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+        hojas.map(function (_, i) { return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'; }).join('') +
+        '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+      {nombre: '_rels/.rels', texto: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+      {nombre: 'xl/workbook.xml', texto: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView xWindow="0" yWindow="0" windowWidth="28800" windowHeight="15000"/></bookViews><sheets>' +
+        nombres.map(function (n, i) { return '<sheet name="' + esc(n) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join('') + '</sheets></workbook>'},
+      {nombre: 'xl/_rels/workbook.xml.rels', texto: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        hojas.map(function (_, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }).join('') +
+        '<Relationship Id="rId' + (hojas.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'}
+    ];
+    hojas.forEach(function (h, i) { archivos.push({nombre: 'xl/worksheets/sheet' + (i + 1) + '.xml', texto: h}); });
+    archivos.push({nombre: 'xl/styles.xml', texto: est.xml()});
+    return zip(archivos);
+  }
+  return {libro: libro};
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  var D = JSON.parse(document.getElementById('datos').textContent);
+  var SERVIDO = /^https?:$/.test(location.protocol);
+  var ultimo = null, filtroUltimo = null;
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function base() { return new Date(D.meta.base + 'T00:00:00'); }
+  function diaIdx(s) { return Math.round((new Date(s + 'T00:00:00') - base()) / 86400000); }
+  function diaTxt(k) { var d = new Date(base().getTime() + k * 86400000); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }
+  function fechaTxt(s) { var p = s.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+  function corteTxt() { var p = (D.meta.corte || '').split(' '); return p[0] ? fechaTxt(p[0]) + ' ' + (p[1] || '') : '(sin datos)'; }
+  function hayDatos() { return Object.keys(D.meta.campanas || {}).length > 0; }
+
+  // ---------------------------------------------------------------- filtros
+  var sel = $('f-camp'), seg = $('f-prios');
+  var elegidas = new Set(MOTOR.CON_PRIORIDAD), modo = 'dia';   // al abrir: solo clientes con prioridad
+  function llenarCampanas(preferida) {
+    var ids = Object.keys(D.meta.campanas).sort();
+    sel.innerHTML = ids.map(function (c) { return '<option value="' + c + '">' + esc(c + ' · ' + D.meta.campanas[c].nombre) + '</option>'; }).join('');
+    sel.value = ids.indexOf(preferida) >= 0 ? preferida : ids[ids.length - 1];
+  }
+  function fechasCampana(conservar) {
+    var c = D.meta.campanas[sel.value]; if (!c) return;
+    var hasta = c.hasta < D.meta.ultimo_dia ? c.hasta : D.meta.ultimo_dia;
+    if (hasta < c.desde) hasta = c.desde;
+    var fd = $('f-desde'), fh = $('f-hasta');
+    var d0 = fd.value, d1 = fh.value;
+    fd.min = fh.min = c.desde; fd.max = fh.max = hasta;
+    if (conservar && d0 >= c.desde && d0 <= hasta && d1 >= d0 && d1 <= hasta) return;
+    fd.value = c.desde; fh.value = hasta;
+  }
+  var DESC_PRIO = {1: 'P1 del motor', 2: 'P2 del motor', 3: 'P3 del motor', 4: 'P4 del motor',
+                   5: 'el cliente ya tenía un pago del mes en la lista', 6: 'cliente de la campaña sin celular activo: el motor no lo prioriza (no figura en la lista)',
+                   0: 'todavía no había lista del motor ese día', 7: 'gestiones o pagos de clientes que no están en la campaña elegida'};
+  function pintarPrios() {
+    seg.innerHTML = MOTOR.PRIO_ORDEN.map(function (p) {
+      return '<button type="button" data-p="' + p + '" class="' + (elegidas.has(p) ? 'on' : '') + '" title="' +
+             esc(MOTOR.PRIORIDADES[p] + ': ' + DESC_PRIO[p] + '. Ctrl+clic: solo esta.') + '">' + MOTOR.PRIO_CORTO[p] + '</button>';
+    }).join('');
+  }
+  function priosTxt(s) {
+    if (MOTOR.PRIO_ORDEN.every(function (p) { return s.has(p); })) return 'todas';
+    if (s.size === MOTOR.CON_PRIORIDAD.length && MOTOR.CON_PRIORIDAD.every(function (p) { return s.has(p); })) return 'con prioridad (P1–P4 y Pagó)';
+    return MOTOR.PRIO_ORDEN.filter(function (p) { return s.has(p); }).map(function (p) { return MOTOR.PRIO_CORTO[p]; }).join(', ');
+  }
+  function modoTxt(m) { return m === 'inicio' ? 'al inicio del período' : 'del día'; }
+
+  // ---------------------------------------------------------------- cabecera de datos
+  function pintarEstado() {
+    $('corte').textContent = corteTxt();
+    $('fuente').textContent = 'Consulta en vivo a bd_crm (solo lectura) + listas del motor de cada noche';
+    var b = $('b-bd');
+    if (!SERVIDO) {
+      b.disabled = true;
+      b.title = 'Para traer datos de la BD, abre la página con «Abrir Evaluacion por Prioridad» (en esta misma carpeta).';
+      $('fuente').textContent += ' · para actualizar, ábrela con «Abrir Evaluacion por Prioridad»';
+    }
+  }
+  function aviso(texto, tipo) { var a = $('aviso'); a.textContent = texto || ''; a.className = 'aviso' + (texto ? ' ' + (tipo || 'error') : ''); }
+
+  // ---------------------------------------------------------------- tablas
+  function celdas(f) {
+    return MOTOR.COLS.map(function (c) {
+      var s = f.sem && f.sem[c[0]];
+      return '<td' + (s ? ' style="background:#' + s[0] + ';color:#' + s[1] + ';font-weight:700;"' : '') + '>' + MOTOR.fmt(f.k[c[0]], c[2]) + '</td>';
+    }).join('');
+  }
+  function render(tid, titulo, filas, total) {
+    var h = ['<thead><tr><th style="text-align:left;">' + esc(titulo) + '</th>'], n = 0;
+    MOTOR.COLS.forEach(function (c) { h.push('<th>' + esc(c[1]) + '</th>'); });
+    h.push('</tr></thead><tbody>');
+    (function rec(fs, padre) {
+      fs.forEach(function (f) {
+        var id = tid + '-' + (n++), kids = f.hijos.length > 0;
+        h.push('<tr class="n' + f.nivel + (f.nivel > 1 ? ' oculto' : '') + '" data-id="' + id + '"' + (padre ? ' data-parent="' + padre + '"' : '') +
+               (kids ? ' data-kids="1"' : '') + '><td class="lab"><span class="fl">' + (kids ? '▸' : '') + '</span>' + esc(f.label) + '</td>' + celdas(f) + '</tr>');
+        rec(f.hijos, id);
+      });
+    })(filas, null);
+    h.push('<tr class="tot"><td class="lab"><span class="fl"></span>Total</td>' + celdas({k: total}) + '</tr></tbody>');
+    $(tid).innerHTML = h.join('');
+  }
+  function flecha(tr, abierto) { var s = tr.querySelector('span.fl'); if (s && tr.hasAttribute('data-kids')) s.textContent = abierto ? '▾' : '▸'; }
+  function hijosDe(tr) { return tr.closest('table').querySelectorAll('tr[data-parent="' + tr.getAttribute('data-id') + '"]'); }
+  function cerrar(tr) { tr.removeAttribute('data-open'); flecha(tr, false); hijosDe(tr).forEach(function (h) { h.classList.add('oculto'); if (h.hasAttribute('data-open')) cerrar(h); }); }
+  function abrir(tr) { tr.setAttribute('data-open', '1'); flecha(tr, true); hijosDe(tr).forEach(function (h) { h.classList.remove('oculto'); }); }
+  function todo(tid, si) {
+    $(tid).querySelectorAll('tr[data-id]').forEach(function (tr) {
+      if (si) tr.classList.remove('oculto'); else if (!tr.classList.contains('n1')) tr.classList.add('oculto');
+      if (tr.hasAttribute('data-kids')) { if (si) tr.setAttribute('data-open', '1'); else tr.removeAttribute('data-open'); flecha(tr, si); }
+    });
+  }
+  function tarjetas(R) {
+    var t = R.total, u = R.universo, f = MOTOR.fmt;
+    var cob = u.clientes ? (u.clientes - u.sg) / u.clientes : null;
+    var datos = [
+      ['Clientes en las prioridades', f(u.clientes, 'int'), 'Capital ' + f(u.cap, 'money') + (u.tel ? ' · ' + f(u.sn, 'int') + ' sin clasificación hoy' : '')],
+      ['Gestionados', f(t.clientes, 'int'), (cob !== null ? f(cob, 'pct1') + ' de cobertura · ' : '') + f(u.sg, 'int') + ' sin gestión · ' + f(t.gestiones, 'int') + ' gestiones'],
+      ['Contactados', f(t.contactados, 'int'), 'Contactabilidad ' + f(t.contactabilidad, 'pct0')],
+      ['Promesas (clientes)', f(t.promesas, 'int'), 'Conversión ' + f(t.conversion, 'pct1') + ' · ' + f(t.monto, 'money')],
+      ['Pagos (clientes)', f(t.pagos, 'int'), 'Recaudo ' + f(t.recaudo, 'money') + ' · tasa ' + f(u.clientes ? t.pagos / u.clientes : null, 'pct3')]
+    ];
+    $('tarjetas').innerHTML = datos.map(function (d) {
+      return '<div class="tarjeta"><div class="t">' + esc(d[0]) + '</div><div class="v">' + esc(d[1]) + '</div><div class="s">' + esc(d[2]) + '</div></div>';
+    }).join('');
+  }
+  var CAB_LISTAS = ['Lista del motor (noche del)', 'Vigente desde', 'P1', 'P2', 'P3', 'P4', 'Pagó en el mes', 'Sin celular', 'Total de la campaña', 'Cambios vs. lista anterior'];
+  function filasListas(camp) {
+    return (D.meta.listas[camp] || []).map(function (L) {
+      var tot = 0; for (var k = 1; k <= 6; k++) tot += L.n[String(k)] || 0;
+      return [fechaTxt(L.fecha), fechaTxt(L.vigente), L.n['1'] || 0, L.n['2'] || 0, L.n['3'] || 0, L.n['4'] || 0, L.n['5'] || 0, L.n['6'] || 0, tot,
+              L.cambios === null ? '— (primera)' : L.cambios];
+    });
+  }
+  function pintarListas(camp) {
+    var filas = filasListas(camp);
+    var h = ['<thead><tr>' + CAB_LISTAS.map(function (c, i) { return '<th' + (i ? '' : ' style="text-align:left;"') + '>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>'];
+    if (!filas.length) h.push('<tr><td class="lab" colspan="' + CAB_LISTAS.length + '">No se encontraron listas del motor para esta campaña.</td></tr>');
+    filas.forEach(function (f) {
+      h.push('<tr class="n2">' + f.map(function (v, i) { return '<td' + (i ? '' : ' class="lab"') + '>' + (typeof v === 'number' ? MOTOR.fmt(v, 'int') : esc(v)) + '</td>'; }).join('') + '</tr>');
+    });
+    $('t4').innerHTML = h.join('') + '</tbody>';
+  }
+  function leyenda() {
+    var chips = [['0', 0], ['mitad del máximo', 0.5], ['máximo', 1]].map(function (x) {
+      var c = MOTOR.colorEscala(x[1], 1); return '<span class="chip" style="background:#' + c[0] + ';color:#' + c[1] + ';">' + x[0] + '</span>';
+    }).join(' ');
+    $('leyenda').innerHTML = '<b>Semáforo</b> (Cobertura, Contactabilidad, Tasa de pago, Recaudo): ' + chips +
+      ' por columna y por nivel en cada tabla; la fila Total no se colorea. Clic en una fila con ▸ para abrirla.';
+  }
+  function notas(R, f) {
+    var c = D.meta.campanas[f.camp], L0 = R.lista0;
+    var ls = D.meta.listas[f.camp] || [];
+    return [
+      'Evaluación por prioridad · Cartera_C Masiva / Cartera_R (19)',
+      'Período: ' + fechaTxt(f.desde) + ' al ' + fechaTxt(f.hasta) + ' · Campaña: ' + f.camp + ' (' + c.nombre + ') · Prioridades: ' + priosTxt(f.prios) +
+        ' · Prioridad que cuenta: ' + modoTxt(f.modo) + (f.modo === 'inicio' ? ' (lista ' + (L0 ? 'de la noche del ' + fechaTxt(L0.fecha) : 'ninguna: no había lista') + ').' : '.'),
+      'Datos: consulta en vivo a bd_crm del ' + corteTxt() + ' (solo SELECT, sesión de solo lectura), con las consultas del Informe de KPIs para la cartera 19.',
+      'Prioridad = la de la lista del motor de priorización de cada noche (foto ' + 'telefono_manejo_scoring_tel.csv de «Estrategia DD-MM (19-Cartera_C Masiva)» en OneDrive; ' + ls.length + ' listas en esta campaña). ' +
+        'Es la columna prioridad, la misma que la noche escribe en obligacion.prioridad (P1–P4 y PAGO_EN_EL_MES); en octubre esa columna venía vacía y se usa el número de Cuadrante_Cobranza (en octubre no existe «Pagó en el mes»). ' +
+        'La lista de la noche del día D rige desde D + 1. Un cliente tiene la misma prioridad en todas sus obligaciones.',
+      'Prioridad «del día» = la que tenía el cliente en la lista vigente el día de cada gestión, promesa o pago; un cliente que cambió de prioridad en el período cuenta en cada una (por eso «Clientes en la prioridad» puede sumar más que el total: del 24 al 25-11, N clientes cambiaron de prioridad). ' +
+        'Prioridad «al inicio del período» = una sola prioridad por cliente, la de la lista vigente el día «Desde» (si ese día no había, la primera lista del período); todo lo del período se le atribuye a esa prioridad. Sirve para evaluar la lista: «de los P1 de ese día, cuántos pagaron».',
+      '«Pagó en el mes» = en esa lista el cliente ya tenía un pago del mes (después del pago no hay priorización). «Sin celular» = cliente de la campaña que no figura en la lista de esa noche: el motor solo prioriza a quien tiene al menos un celular activo en Crm_Sistema (en la 801, ~N deudores; comprobado en la BD el 25-11: ninguno tenía celular activo). «Sin lista ese día» = días sin lista del motor (en noviembre, del 1 al 3). «Fuera de la campaña» = gestiones o pagos de clientes que no están en la campaña elegida. Al abrir, la página muestra solo «Con prioridad» (P1–P4 y Pagó); las otras se suman con sus botones o con «Todas».',
+      'Entidad = cosecha del cliente tal cual está en la BD (COS1, COS3, COS2, COS4, COD_IB9, COS5, CARTERA_E XII…); si tiene más de una, la primera en orden alfabético (misma regla del Informe de KPIs).',
+      'Tipo de inicio de gestión = obligacion.Tipo_InicioGestion del cliente (el más frecuente entre sus obligaciones): 0 Ilocalizado, 1 Seguimiento, 2 Probable pago, 3 Convenio.',
+      'Rango de capital = suma de obligacion.capital de sus obligaciones (eliminado = 0) en la campaña, con los dólares × ' + (D.meta.tc || 3.5) + '. Cortes de RangoCapital de castigo: R1 hasta S/ 500; R2 de 501 a 1,000; R3 de 1,001 a 3,000; R4 de 3,001 a 5,000; R5 de 5,001 a 15,000; R6 más de 15,000. «Sin rango» = clientes que no están en la campaña elegida.',
+      'Gestiones de los tipos ' + (D.meta.tipos || []).join(', ') + ' (los mismos del Informe de KPIs: llamadas, predictivo, WhatsApp…). El IVR y los SMS no están en la tabla de gestiones de Crm_Sistema: no entran aquí. Las gestiones se atribuyen al ejecutivo de la gestión; las promesas, al de la promesa, y los pagos, al del pago.',
+      'Definiciones: Clientes en la prioridad = clientes de la campaña que estuvieron en esa prioridad en el período. Gestiones = número de gestiones. Clientes gestionados = clientes distintos gestionados. Cobertura = (Clientes en la prioridad − Sin gestión) ÷ Clientes en la prioridad. Sin gestión = clientes de la prioridad sin ninguna gestión mientras estaban en ella. Sin clasificación = clientes de la prioridad que hoy no tienen obligacion.prioridad en la BD (la noche solo prioriza a quien tiene celular activo: casi todos están en la fila «Sin celular»; en P1–P4 son los pocos que salieron de la lista en la última noche). Todo sale de la BD; no se usan los reportes del IVR. Las dos se miden con la última noche de la campaña, no día por día. Contactados = clientes distintos con contacto directo. Contactabilidad = Contactados ÷ Clientes gestionados. Intensidad = Gestiones ÷ Clientes gestionados. Promesas (clientes) = clientes distintos con promesa (por la fecha de la gestión). Conversión = Promesas ÷ Contactados. Monto prometido = suma de los montos de las promesas. Cierre = clientes que prometieron y también pagaron en el período ÷ Contactados. Pagos (clientes) = clientes distintos con pago. Tasa de pago = Pagos ÷ Clientes en la prioridad. Recaudo = suma de pago.importe_mn. % del recaudo = Recaudo ÷ Recaudo total del período. Ticket = Recaudo ÷ Pagos.',
+      'Cada fila se calcula con los clientes distintos de su propio conjunto: las subfilas no suman necesariamente la fila principal. En las filas de ejecutivo y origen no hay universo («—» en Clientes en la prioridad, Cobertura, Sin gestión, Sin clasificación y Tasa de pago).',
+      'Origen = módulo de Crm_Sistema desde el que se registró la gestión (gestion.origenCrm_Sistema_id). Las promesas cuentan en el origen de la gestión donde se registraron; los pagos no están ligados a una gestión, así que en las filas de origen pagos, recaudo, cierre, tasa y ticket van en «—» (igual que en el Informe de KPIs).',
+      'Semáforo (Cobertura, Contactabilidad, Tasa de pago, Recaudo): escala de color por columna dentro de cada tabla; rojo = 0, ámbar = la mitad del máximo y verde = el valor más alto de la columna. Las filas de un mismo nivel se comparan entre sí; la fila Total no se colorea.',
+      'Último día con datos: ' + fechaTxt(D.meta.ultimo_dia) + '.',
+      'Comprobaciones: ' + (R.chequeo.ok ? 'OK' : 'FALLA') + ' — ' + R.chequeo.texto
+    ];
+  }
+
+  // ---------------------------------------------------------------- cálculo
+  function actualizar() {
+    if (!hayDatos()) { aviso('Esta página todavía no tiene datos: ábrela con «Abrir Evaluacion por Prioridad» y pulsa «Actualizar desde la BD».', 'error'); return; }
+    var f = {camp: sel.value, desde: $('f-desde').value, hasta: $('f-hasta').value, prios: new Set(elegidas), modo: modo};
+    var c = D.meta.campanas[f.camp], msg = '';
+    if (!f.desde || !f.hasta || f.desde > f.hasta) msg = 'Revisa las fechas: «Desde» debe ser anterior o igual a «Hasta».';
+    else if (f.desde < c.desde || f.hasta > c.hasta) msg = 'Las fechas deben estar dentro de la campaña ' + f.camp + ' (' + fechaTxt(c.desde) + ' al ' + fechaTxt(c.hasta) + ').';
+    else if (!f.prios.size) msg = 'Elige al menos una prioridad.';
+    if (msg) { aviso(msg, 'error'); return; }
+    if ($('aviso').className.indexOf('error') >= 0) aviso('');
+    if (f.hasta > D.meta.ultimo_dia) f.hasta = D.meta.ultimo_dia < f.desde ? f.desde : D.meta.ultimo_dia;
+    f.d0 = diaIdx(f.desde); f.d1 = diaIdx(f.hasta);
+    var R = MOTOR.calcular(D, f);
+    ultimo = R; filtroUltimo = f;
+    $('periodo').innerHTML = '<b>Campaña ' + esc(f.camp) + '</b> (' + esc(c.nombre) + ') · <b>' + fechaTxt(f.desde) + ' al ' + fechaTxt(f.hasta) + '</b> · Prioridades: <b>' +
+      esc(priosTxt(f.prios)) + '</b> · Prioridad <b>' + modoTxt(f.modo) + '</b>' +
+      (f.modo === 'inicio' ? ' (lista ' + (R.lista0 ? 'de la noche del ' + fechaTxt(R.lista0.fecha) : 'ninguna') + ')' : '') +
+      ' · Comprobaciones: ' + (R.chequeo.ok ? 'OK' : '<b style="color:#C0473B">FALLA</b>');
+    tarjetas(R);
+    render('t1', 'Prioridad / Entidad / Ejecutivo / Origen', R.t1, R.total);
+    render('t2', 'Prioridad / Tipo de inicio de gestión', R.t2, R.total);
+    pintarT3();
+    pintarListas(f.camp);
+    $('notas').innerHTML = notas(R, f).slice(1).map(function (t) { return '<p class="nota">' + esc(t) + '</p>'; }).join('');
+  }
+  var orden3 = 'prio';
+  var VISTAS3 = {
+    prio: {clave: 't3', col: 'Prioridad / Rango de capital', hoja: 'Prioridad y rango', excel: 'Prioridad / Rango de capital',
+           titulo: 'Por prioridad y rango de capital'},
+    rango: {clave: 't3b', col: 'Rango de capital / Prioridad', hoja: 'Rango y prioridad', excel: 'Rango de capital / Prioridad',
+            titulo: 'Por rango de capital y prioridad'}
+  };
+  function pintarT3() {
+    if (!ultimo) return;
+    var v = VISTAS3[orden3];
+    $('titulo-t3').textContent = v.titulo;
+    document.querySelectorAll('#orden-t3 button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-orden') === orden3); });
+    render('t3', v.col, ultimo[v.clave], ultimo.total);
+  }
+  function exportar() {
+    if (!ultimo) return;
+    var v = VISTAS3[orden3], f = filtroUltimo, R = ultimo;
+    var partes = XLSX_MINI.libro([
+      {nombre: 'Prioridad y entidad', tipo: 'tabla', titulo: 'Prioridad / Entidad / Ejecutivo / Origen', filas: R.t1, total: R.total, niveles: 4},
+      {nombre: 'Prioridad y tipo de inicio', tipo: 'tabla', titulo: 'Prioridad / Tipo de inicio de gestión', filas: R.t2, total: R.total, niveles: 2},
+      {nombre: v.hoja, tipo: 'tabla', titulo: v.excel, filas: R[v.clave], total: R.total, niveles: 2},
+      {nombre: 'Listas del motor', tipo: 'simple', cab: CAB_LISTAS, filas: filasListas(f.camp), anchos: [24, 14, 11, 11, 11, 11, 13, 14, 14, 16]},
+      {nombre: 'Notas', tipo: 'notas', textos: notas(R, f)}
+    ]);
+    var blob = new Blob(partes, {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'Evaluacion por Prioridad ' + f.camp + ' ' + f.desde + ' a ' + f.hasta + ' (' + (f.modo === 'inicio' ? 'al inicio' : 'del dia') + ').xlsx';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  }
+
+  // ---------------------------------------------------------------- datos en vivo
+  function traerDeBD() {
+    var b = $('b-bd');
+    if (!SERVIDO || b.disabled) return;
+    b.disabled = true; b.classList.add('cargando'); b.lastChild.textContent = ' Consultando la BD…';
+    aviso('Consultando bd_crm (solo lectura) y leyendo las listas del motor… puede tardar unos minutos (la primera vez, más).', 'ok');
+    fetch('/datos', {method: 'POST'}).then(function (r) { return r.json(); }).then(function (res) {
+      if (!res.ok) throw new Error(res.error || 'Error desconocido');
+      var camp = sel.value;
+      D = res.datos;
+      llenarCampanas(camp); fechasCampana(true); pintarEstado(); actualizar();
+      aviso('Datos actualizados desde la BD al ' + corteTxt() + ' (' + res.segundos + ' s). Quedaron guardados en el archivo.', 'ok');
+    }).catch(function (e) {
+      aviso('No se pudo actualizar desde la BD: ' + e.message + '. Se siguen mostrando los datos al ' + corteTxt() + '.', 'error');
+    }).then(function () { b.disabled = false; b.classList.remove('cargando'); b.lastChild.textContent = ' Actualizar desde la BD'; });
+  }
+  if (SERVIDO) {
+    var latido = function () { fetch('/latido', {method: 'POST'}).catch(function () {}); };
+    latido(); setInterval(latido, 10000);
+    window.addEventListener('pagehide', function () { if (navigator.sendBeacon) navigator.sendBeacon('/adios'); });
+  }
+
+  // ---------------------------------------------------------------- eventos
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    var td = t.closest ? t.closest('td.lab') : null;
+    if (td) { var tr = td.parentNode; if (tr.hasAttribute('data-kids')) { if (tr.hasAttribute('data-open')) cerrar(tr); else abrir(tr); } return; }
+    var pill = t.closest ? t.closest('#f-prios button') : null;
+    if (pill) {
+      var p = Number(pill.getAttribute('data-p'));
+      if (ev.ctrlKey || ev.metaKey) { elegidas = new Set([p]); }
+      else if (elegidas.has(p)) { if (elegidas.size > 1) elegidas.delete(p); } else elegidas.add(p);
+      pintarPrios(); actualizar(); return;
+    }
+    var b = t.closest ? t.closest('button') : null;
+    if (!b) return;
+    if (b.getAttribute('data-modo')) {
+      modo = b.getAttribute('data-modo');
+      document.querySelectorAll('#f-modo button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      actualizar(); return;
+    }
+    if (b.getAttribute('data-orden')) { orden3 = b.getAttribute('data-orden'); pintarT3(); return; }
+    if (b.getAttribute('data-exp')) todo(b.getAttribute('data-exp'), true);
+    else if (b.getAttribute('data-col')) todo(b.getAttribute('data-col'), false);
+  });
+  sel.addEventListener('change', function () { fechasCampana(false); actualizar(); });
+  $('f-desde').addEventListener('change', actualizar);
+  $('f-hasta').addEventListener('change', actualizar);
+  $('b-xls').addEventListener('click', exportar);
+  $('b-bd').addEventListener('click', traerDeBD);
+  $('b-todos').addEventListener('click', function () { elegidas = new Set(MOTOR.PRIO_ORDEN); pintarPrios(); actualizar(); });
+  $('b-conprio').addEventListener('click', function () { elegidas = new Set(MOTOR.CON_PRIORIDAD); pintarPrios(); actualizar(); });
+  $('b-p14').addEventListener('click', function () { elegidas = new Set([1, 2, 3, 4]); pintarPrios(); actualizar(); });
+
+  pintarPrios(); pintarEstado(); leyenda();
+  if (hayDatos()) { llenarCampanas(null); fechasCampana(false); actualizar(); }
+  else actualizar();
+})();
+</script>
+</body>
+</html>

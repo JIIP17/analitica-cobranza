@@ -1,0 +1,69 @@
+sheets:
+  ACTIVA:
+    aliases: ["activa", "pago", "hoja1"]
+    required_headers:
+      cuenta_bt: ["Cuenta BT", "Cuenta"]
+      nro_documento: ["Nro.Docum", "Documento", "DNI"]
+      nombre: ["Nombre", "Nombre Del Cliente"]
+      operacion: ["Operacion", "Operación"]
+      sub_oper: ["Sub Oper"]
+      tip_oper: ["Tip Oper", "Tipo Oper"]
+      modulo_oper: ["Modulo Oper"]
+      moneda: ["Moneda"]
+      sucur_oper: ["Sucur Oper"]
+      trx_modulo: ["Trx Modulo"]
+      trx_numero: ["Trx Numero"]
+      trx_relacion: ["Trx Relacion"]
+      suc_transaccion: ["Suc Transaccion"]
+      des_suc_transac: ["Des Suc Transac"]
+      fecha_pago: ["Fecha Pago"]
+      capital: ["Capital"]
+      interes: ["Interes", "Interés"]
+      mora: ["Mora"]
+      comision: ["Comision", "Comisión"]
+      otros_pagos: ["Otros Pagos"]
+      total_pagos: ["Total Pagos"]
+      tipo_pagos: ["Tipo Pagos"]
+      fecha: ["Fecha"]
+      hora: ["Hora"]
+      grupo: ["Grupo"]
+      cruce: ["Cruce"]
+      considerar: ["Considerar"]
+      asignacion: ["Asiganción", "Asignación", "ASIGNACION"]
+      solarizado: ["SOLARIZADO"]
+      dias_pago: ["DIAS PAGO", "Días Pago"]
+    types:
+      cuenta_bt: string
+      nro_documento: string
+      nombre: string
+      operacion: string
+      sub_oper: string
+      tip_oper: string
+      modulo_oper: string
+      moneda: string
+      sucur_oper: string
+      trx_modulo: string
+      trx_numero: string
+      trx_relacion: string
+      suc_transaccion: string
+      des_suc_transac: string
+      fecha_pago: date
+      capital: decimal
+      interes: decimal
+      mora: decimal
+      comision: decimal
+      otros_pagos: decimal
+      total_pagos: decimal
+      tipo_pagos: string
+      fecha: string
+      hora: string
+      grupo: string
+      cruce: string
+      considerar: string
+      asignacion: string
+      solarizado: decimal
+      dias_pago: int
+
+rules:
+  strict_schema: true
+  fuzzy_threshold: 0.9

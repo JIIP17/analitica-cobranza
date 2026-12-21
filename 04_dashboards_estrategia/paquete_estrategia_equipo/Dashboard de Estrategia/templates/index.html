@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Control Strategy - GO</title>
+<!-- ?v=go2 obliga al navegador a olvidar el icono anterior que tenia en cache -->
+<link rel="icon" type="image/x-icon" sizes="any" href="{{ url_for('static', filename='GO.ico', v='go2') }}"/>
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='GO.svg', v='go2') }}"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}"/>
+<!-- PapaParse / SheetJS: solo los usa el dashboard Cartera_G (lee los CSV en el navegador) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+/* TAREA-073: estado de la BD Crm_Sistema + boton «Conectar a la base de datos» (arriba a la derecha) */
+.bdbox{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border-radius:999px;border:1px solid var(--b2);background:var(--bg2);font-size:12px;color:var(--t2);transition:border-color .2s,background .2s}
+.bddot{width:8px;height:8px;border-radius:50%;background:var(--t3);flex:none}
+.bdbtn{font:inherit;font-size:11.5px;font-weight:600;padding:6px 14px;border-radius:999px;border:1px solid var(--b2);background:var(--bg3);color:var(--t);cursor:pointer;transition:all .15s;white-space:nowrap}
+.bdbtn:hover:not(:disabled){background:var(--bg4);border-color:var(--ac)}
+.bdbtn:disabled{opacity:.6;cursor:wait}
+.bdbox.ok .bddot{background:var(--ac);box-shadow:0 0 8px var(--ac)}
+.bdbox.ok #personaBadge{color:var(--ac);font-weight:500}
+.bdbox.err{border-color:rgba(216,90,48,.45);background:rgba(216,90,48,.08)}
+.bdbox.err .bddot{background:#D85A30;box-shadow:0 0 8px #D85A30}
+.bdbox.err #personaBadge{color:#f08060;font-weight:600}
+.bdbox.err .bdbtn{background:#D85A30;border-color:#D85A30;color:#fff}
+.bdbox.err .bdbtn:hover{background:#e46a40}
+.bdbox.busy .bddot{background:#E0A030;animation:bdpulse 1s ease-in-out infinite}
+@keyframes bdpulse{50%{opacity:.25}}
+/* TAREA-073: barra de avance de la carga */
+.upprog{display:none;background:var(--bg2);border:1px solid var(--b2);border-radius:var(--r);padding:14px 16px;margin-bottom:1rem}
+.upprog-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
+#upProgTit{font-size:13px;font-weight:600;color:var(--t)}
+#upProgPct{font-size:20px;font-weight:700;color:var(--ac);font-variant-numeric:tabular-nums}
+.upprog-pista{height:10px;border-radius:999px;background:var(--bg4);overflow:hidden}
+#upProgBar{height:100%;width:0;border-radius:999px;background:var(--ac);transition:width .3s ease}
+#upProgTiempo{font-size:11.5px;color:var(--t2);margin-top:8px;font-variant-numeric:tabular-nums}
+.upprog.proc #upProgBar{background:repeating-linear-gradient(-45deg,var(--ac) 0 12px,#17805f 12px 24px);background-size:34px 34px;animation:upmov 1s linear infinite}
+@keyframes upmov{to{background-position:34px 0}}
+.upprog.err{border-color:rgba(216,90,48,.45);background:rgba(216,90,48,.08)}
+.upprog.err #upProgTit{color:#f08060}
+.upprog.err #upProgBar{background:#D85A30;animation:none}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="hdr">
+  <div class="logo">
+    <div class="ldot"></div>
+    <div>
+      <div class="ltit">Dashboard de Estrategia</div>
+      <div class="lsub">Cobranza &mdash; Filtros individuales por canal (Backend Python)</div>
+    </div>
+  </div>
+  <div class="bdbox" id="bdBox">
+    <span class="bddot"></span>
+    <span id="personaBadge">BD Crm_Sistema: verificando…</span>
+    <button class="bdbtn" id="btnBD" onclick="conectarBD()">Conectar a la base de datos</button>
+  </div>
+</header>
+
+<div id="upSec">
+  <div class="upz" id="dropZ" onclick="document.getElementById('fInput').click()">
+    <span class="ico">&#128194;</span>
+    <div class="tit" id="upTitle">Arrastra tus archivos CSV aqui</div>
+    <div class="sub">Puedes seleccionar varios: Base principal, Alarmas.csv y Pagos.csv &mdash; o los de Cartera_G: cartera_g, alarmas_cartera_g y pagos_cartera_g</div>
+    <input style="display:none" id="fInput" type="file" accept=".csv" multiple onchange="onfinput(event)"/>
+  </div>
+  <div class="upprog" id="upProg">
+    <div class="upprog-top"><span id="upProgTit">Subiendo…</span><span id="upProgPct"></span></div>
+    <div class="upprog-pista"><div id="upProgBar"></div></div>
+    <div id="upProgTiempo"></div>
+  </div>
+  <div class="errbox" id="errBox" style="display:none"></div>
+  <div style="font-size:12px;color:var(--t2);text-align:center" id="loadedFilesInfo"></div>
+  
+  <div style="margin-top:20px;text-align:center;background:var(--bg2);padding:15px;border-radius:var(--r);border:1px solid var(--b);">
+    <div style="font-size:13px;font-weight:600;margin-bottom:10px;color:var(--ac);">⚡ Carga Masiva Rápida (Recomendado para Cartera_R)</div>
+    <div style="font-size:11px;color:var(--t2);margin-bottom:10px;">En lugar de subir los archivos por la web, pega la ruta de la carpeta donde están "telefono_manejo.csv", "Alarmas.csv" y "Pagos.csv" (o la carpeta de Cartera_G con "cartera_g_....csv"; se reconoce sola):</div>
+    <div style="display:flex;gap:8px;max-width:600px;margin:0 auto;">
+      <input id="localPath" class="inp" type="text" value="{{ default_path }}" style="flex:1;"/>
+      <button class="baply" onclick="loadLocal()">Procesar desde PC</button>
+    </div>
+  </div>
+</div>
+
+<div id="dash" style="display:none">
+  <div class="tbar">
+    <div class="tinfo" id="tinfo"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <button class="bsm" onclick="exportAll()">&#128190; Exportar Todos (CSV)</button>
+      <button class="bsm" onclick="exportDescartados()" title="Teléfonos que no suman en Cant. Teléfonos por Cliente">&#128465; Descartados (CSV)</button>
+      <button class="bsm" onclick="resetAll()">&#8592; Cambiar archivo</button>
+    </div>
+  </div>
+  <div id="archivosInfo" style="font-size:12px;color:var(--t2);margin:-6px 0 12px 2px"></div>
+
+  <div class="stit">Filtros Generales (Aplicados a todas las pestañas)</div>
+  <div class="panel">
+    <div class="phdr" onclick="document.getElementById('gbody').classList.toggle('open')">
+      <span style="font-size:15px">&#127981;</span>
+      <span class="ptit">Campaña y Cosecha</span>
+      <span style="font-size:11px;color:var(--ac)">(Clic para expandir/ocultar)</span>
+    </div>
+    <div class="pbody open" id="gbody">
+      <div class="frow">
+        <span class="flb">Cartera &mdash; incluir solo estas (vacio = todas)</span>
+        <div class="pills" id="gCarteraPills"></div>
+      </div>
+      <div class="frow" style="margin-top:14px">
+        <span class="flb">Cosecha &mdash; incluir solo estas (vacio = todas)</span>
+        <div class="pills" id="gCosechaPills"></div>
+      </div>
+      <div class="fsep"></div>
+      <button class="brst" onclick="clearGlobal()">Limpiar filtros generales</button>
+    </div>
+  </div>
+
+  <div class="stit">Filtros por Canal</div>
+  <div class="tabs" id="tabsBar"></div>
+  <div class="tc" id="tabContent"></div>
+</div>
+
+<!-- ===================== DASHBOARD CARTERA_G =====================
+     Se muestra en lugar del de arriba cuando se carga cartera_g_*.csv.
+     Logica en static/js/cartera_g.js (todo con prefijo crg_). -->
+<div id="crg_dash" style="display:none">
+  <div class="tbar">
+    <div class="tinfo" id="crg_tinfo"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <span style="font-size:11px;color:var(--ac);padding:4px 10px;border-radius:20px;border:1px solid var(--ac);background:var(--acb);">BD Cartera_G</span>
+      <button class="bsm" onclick="crg_exportAll()">&#128190; Exportar Todos (CSV)</button>
+      <button class="bsm" onclick="resetAll()">&#8592; Cambiar archivo</button>
+    </div>
+  </div>
+
+  <div class="dbg" id="crg_dbgBox" style="display:none"></div>
+
+  <div class="stit">Filtros Generales (Aplicados a todas las pestañas)</div>
+  <div class="panel">
+    <div class="phdr" onclick="document.getElementById('crg_gbody').classList.toggle('open')">
+      <span style="font-size:15px">&#127981;</span>
+      <span class="ptit">Portafolio</span>
+      <span style="font-size:11px;color:var(--ac)">(Clic para expandir/ocultar)</span>
+    </div>
+    <div class="pbody open" id="crg_gbody">
+      <div class="frow">
+        <span class="flb">Portafolio &mdash; incluir solo estas (vacio = todas)</span>
+        <div class="pills" id="crg_gPortafolioPills"></div>
+      </div>
+      <div class="fsep"></div>
+      <button class="brst" onclick="crg_clearGlobal()">Limpiar filtros generales</button>
+    </div>
+  </div>
+
+  <div class="stit">Filtros por Canal</div>
+  <div class="tabs" id="crg_tabsBar"></div>
+  <div class="tc" id="crg_tabContent"></div>
+</div>
+<footer class="footer">JIIP &copy; 2026</footer>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script src="{{ url_for('static', filename='js/cartera_g.js') }}"></script>
+</body>
+</html>

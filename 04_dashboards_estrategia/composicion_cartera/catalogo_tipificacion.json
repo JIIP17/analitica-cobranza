@@ -1,0 +1,293 @@
+{
+ "fuente": "OTROS\\Código de Tipificación Prejudicial 2019 V 3.0.2.xlsx (hoja 'Codigos de Tipificación')",
+ "columnas": [
+  "Tipificación",
+  "Contactabilidad",
+  "Análisis Tipo de deudor según Resultado",
+  "Tipo Contacto"
+ ],
+ "codigos": {
+  "1111": [
+   "Cancelo deuda",
+   "Contacto Directo",
+   "Registra Pago",
+   "Contacto Efectivo"
+  ],
+  "1112": [
+   "Pago realizado",
+   "Contacto Directo",
+   "Registra Pago",
+   "Contacto Efectivo"
+  ],
+  "1113": [
+   "Cuenta refinanciada",
+   "Contacto Directo",
+   "Registra Pago",
+   "Contacto Efectivo"
+  ],
+  "1114": [
+   "Recordatorio de pago",
+   "Contacto Directo",
+   "Compromisos",
+   "Contacto Efectivo"
+  ],
+  "1115": [
+   "Compromiso de pago",
+   "Contacto Directo",
+   "Compromisos",
+   "Contacto Efectivo"
+  ],
+  "1116": [
+   "Posible pago",
+   "Contacto Directo",
+   "Compromisos",
+   "Contacto Efectivo"
+  ],
+  "1117": [
+   "En negociación",
+   "Contacto Directo",
+   "En proceso de Compromiso",
+   "Contacto Efectivo"
+  ],
+  "1118": [
+   "Dificultad de pago",
+   "Contacto Directo",
+   "Sin capacidad de pago",
+   "Contacto Efectivo"
+  ],
+  "1119": [
+   "Compromiso de asistencia",
+   "Contacto Directo",
+   "En proceso de Compromiso",
+   "Contacto Efectivo"
+  ],
+  "1120": [
+   "Renuente",
+   "Contacto Directo",
+   "Sin intención de Pago",
+   "Contacto Efectivo"
+  ],
+  "1121": [
+   "Insolvente",
+   "Contacto Directo",
+   "Sin capacidad de pago",
+   "Contacto Efectivo"
+  ],
+  "1122": [
+   "Reclamo/Descargo",
+   "Contacto Directo",
+   "Sin intención de Pago",
+   "Contacto Efectivo"
+  ],
+  "1123": [
+   "Contacto sin compromiso, se conversa con el cliente y este no se compromete a efectuar ningún pago, ni acercarse",
+   "Contacto Directo",
+   "Sin intención de Pago",
+   "Contacto Efectivo"
+  ],
+  "1124": [
+   "Define horarios especiales para llamar al cliente",
+   "Contacto Directo",
+   "En proceso de Compromiso",
+   "Contacto Efectivo"
+  ],
+  "1125": [
+   "Se dejo el mensaje a cónyuge",
+   "Contacto Indirecto",
+   "Indirecto",
+   "Contacto Efectivo"
+  ],
+  "1126": [
+   "Se dejo el mensaje a familiar",
+   "Contacto Indirecto",
+   "Indirecto",
+   "Contacto Efectivo"
+  ],
+  "1127": [
+   "Se dejo el mensaje a terceros",
+   "Contacto Indirecto",
+   "Indirecto",
+   "Contacto Efectivo"
+  ],
+  "1128": [
+   "Fallecido",
+   "Contacto Indirecto",
+   "Inubicable",
+   "Contacto Efectivo"
+  ],
+  "1129": [
+   "No atendió nadie, se dejo carta bajo puerta - confirmado",
+   "Contacto Indirecto",
+   "Proceso de Contacto",
+   "Contacto Efectivo"
+  ],
+  "1130": [
+   "No atendió nadie, se dejo carta bajo puerta - sin confirmar",
+   "Por Determinar",
+   "No se puede contactar",
+   "Contacto No Efectivo"
+  ],
+  "1131": [
+   "Contestan no se identifican cortan la llamada",
+   "Por Determinar",
+   "Contacto no determinado",
+   "Contacto No Efectivo"
+  ],
+  "1132": [
+   "Timbra, no contesta",
+   "Por Determinar",
+   "Contacto no determinado",
+   "Contacto No Efectivo"
+  ],
+  "1133": [
+   "Teléfono Apagado",
+   "Sin Contacto",
+   "Inubicable",
+   "Contacto No Efectivo"
+  ],
+  "1134": [
+   "Sin contacto, no ingresa la llamada, no hay mensajería u ocupado",
+   "Sin Contacto",
+   "Inubicable",
+   "Contacto No Efectivo"
+  ],
+  "1135": [
+   "Mudado",
+   "Sin Contacto",
+   "No se puede contactar",
+   "Contacto No Efectivo"
+  ],
+  "1136": [
+   "Dirección equivocada",
+   "Sin Contacto",
+   "No se puede contactar",
+   "Contacto No Efectivo"
+  ],
+  "1137": [
+   "Zona peligrosa",
+   "Sin Contacto",
+   "No se puede contactar",
+   "Contacto No Efectivo"
+  ],
+  "1138": [
+   "Fuera de servicio/No existe",
+   "Sin Contacto",
+   "Inubicable",
+   "Contacto No Efectivo"
+  ],
+  "1139": [
+   "Numero pertenece a terceros sin vinculo",
+   "Sin Contacto",
+   "Inubicable",
+   "Contacto No Efectivo"
+  ],
+  "1140": [
+   "Fuera de zona",
+   "Sin Contacto",
+   "No se puede contactar",
+   "Contacto No Efectivo"
+  ],
+  "1141": [
+   "Dirección no existe",
+   "Sin Contacto",
+   "No se puede contactar",
+   "Contacto No Efectivo"
+  ],
+  "1142": [
+   "Recepcionar correo",
+   "Por Determinar",
+   "Proceso de Contacto",
+   "Contacto No Efectivo"
+  ],
+  "1143": [
+   "Enviar correo",
+   "Por Determinar",
+   "Proceso de Contacto",
+   "Contacto No Efectivo"
+  ],
+  "1144": [
+   "Se envió correo Masivo",
+   "Por Determinar",
+   "Proceso de Contacto",
+   "Contacto No Efectivo"
+  ],
+  "1145": [
+   "Correo pertenece a terceros sin vinculo",
+   "Sin Contacto",
+   "No se puede contactar",
+   "Contacto No Efectivo"
+  ],
+  "1146": [
+   "Correo incorrecto",
+   "Sin Contacto",
+   "No se puede contactar",
+   "Contacto No Efectivo"
+  ],
+  "1147": [
+   "Recepcionar WhatsApp",
+   "Por Determinar",
+   "Proceso de Contacto",
+   "Contacto No Efectivo"
+  ],
+  "1148": [
+   "Enviar WhatsApp",
+   "Por Determinar",
+   "Proceso de Contacto",
+   "Contacto No Efectivo"
+  ],
+  "1149": [
+   "Se envió WhatsApp masivo",
+   "Por Determinar",
+   "Proceso de Contacto",
+   "Contacto No Efectivo"
+  ],
+  "1150": [
+   "Enviar SMS",
+   "Por Determinar",
+   "Proceso de Contacto",
+   "Contacto No Efectivo"
+  ],
+  "1151": [
+   "Se envió SMS masivo",
+   "Por Determinar",
+   "Proceso de Contacto",
+   "Contacto No Efectivo"
+  ],
+  "1152": [
+   "IVR Contestado",
+   "Por Determinar",
+   "Proceso de Contacto",
+   "Contacto No Efectivo"
+  ],
+  "1153": [
+   "IVR No Contestado",
+   "Por Determinar",
+   "Proceso de Contacto",
+   "Contacto No Efectivo"
+  ],
+  "1154": [
+   "IVR Sin Contacto",
+   "Sin Contacto",
+   "No se puede contactar",
+   "Contacto No Efectivo"
+  ],
+  "1155": [
+   "Se encontraron resultados",
+   "Sin Contacto",
+   "No se puede contactar",
+   "Contacto No Efectivo"
+  ],
+  "1156": [
+   "No se encontraron resultados.",
+   "Sin Contacto",
+   "No se puede contactar",
+   "Contacto No Efectivo"
+  ],
+  "1157": [
+   "Sin gestión",
+   "Sin Gestión",
+   "Sin Gestión",
+   "Sin Gestión"
+  ]
+ }
+}

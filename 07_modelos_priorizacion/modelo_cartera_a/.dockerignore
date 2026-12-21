@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.ejemplo
+salidas/
+modelo/
+pruebas/salidas/
+**/__pycache__/
+*.pyc

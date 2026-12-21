@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="es" data-tema="grafito">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avance del predictivo · EMPRESA</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: light;
+  --page: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f6f8f7;
+  --ink: #0b0b0b;
+  --ink-2: #4b5563;
+  --muted: #8a939b;
+  --grid: #e8ecea;
+  --baseline: #cfd6d3;
+  --border: rgba(15, 23, 20, 0.12);
+  --track: #edf1ef;
+  --neutral-bar: #60a5fa;
+  /* Tema "neón" (por defecto) */
+  --titulo-bg: #00e676; --titulo-ink: #052e16; --titulo-borde: transparent;
+  --logo-bg: #00e676; --logo-ink: #052e16;
+  --accent: #00c853; --accent-ink: #052e16; --accent-wash: #e7fdf0;
+  --good: #00e676; --good-glyph: #052e16;
+  --warning: #ffc400; --warning-glyph: #3b2a00;
+  --critical: #ff1744; --critical-glyph: #ffffff;
+}
+:root[data-tema="esmeralda"] {
+  --titulo-bg: #047857; --titulo-ink: #ffffff; --titulo-borde: transparent;
+  --logo-bg: #047857; --logo-ink: #ffffff;
+  --accent: #059669; --accent-ink: #ffffff; --accent-wash: #ecfdf5;
+  --good: #10b981; --good-glyph: #ffffff;
+  --warning: #f59e0b; --warning-glyph: #3b2a00;
+  --critical: #ef4444; --critical-glyph: #ffffff;
+}
+:root[data-tema="grafito"] {
+  --titulo-bg: #111827; --titulo-ink: #ffffff; --titulo-borde: #00e676;
+  --logo-bg: #111827; --logo-ink: #00e676;
+  --accent: #111827; --accent-ink: #ffffff; --accent-wash: #eef2f7;
+  --good: #00e676; --good-glyph: #052e16;
+  --warning: #ffc400; --warning-glyph: #3b2a00;
+  --critical: #ff1744; --critical-glyph: #ffffff;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+h1, h2, p { margin: 0; }
+[hidden] { display: none !important; }
+
+.barra {
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 12px 24px; background: var(--surface); border-bottom: 1px solid var(--border);
+}
+.marca { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.logo { flex: none; width: 36px; height: 36px; border-radius: 8px; background: var(--logo-bg); color: var(--logo-ink); display: grid; place-items: center; font-weight: 700; font-size: 12px; }
+.marca h1 { font-size: 17px; font-weight: 600; }
+.contexto { color: var(--ink-2); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.demo { background: var(--warning); color: #0b0b0b; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; margin-left: 8px; vertical-align: 2px; }
+main { max-width: 1680px; margin: 0 auto; padding: 20px 24px 48px; }
+
+.btn { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: 1px solid var(--border); background: var(--surface); padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.btn:hover { background: var(--surface-2); }
+.btn:focus-visible, select:focus-visible, .toggle:focus-visible, .txt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ico { width: 14px; height: 14px; flex: none; }
+.btn.primario { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.btn.primario:hover { filter: brightness(1.05); }
+.btn[disabled] { opacity: .5; cursor: default; }
+.acciones { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.estado-bd { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--border); border-radius: 99px; padding: 5px 12px; font-size: 12.5px; font-weight: 600; background: var(--surface); cursor: pointer; white-space: nowrap; }
+.estado-bd .punto { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+.estado-bd.ok .punto { background: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 25%, transparent); }
+.estado-bd.mal { border-color: var(--critical); }
+.estado-bd.mal .punto { background: var(--critical); }
+.estado-bd small { color: var(--muted); font-weight: 400; }
+.actualizado { color: var(--muted); font-size: 12px; }
+.recargando { opacity: .45; pointer-events: none; transition: opacity .2s; }
+.girando { animation: giro .8s linear infinite; }
+
+.carga { margin: 48px auto; max-width: 720px; text-align: center; cursor: pointer; border: 2px dashed var(--baseline); border-radius: 14px; background: var(--surface); padding: 56px 24px; }
+.carga:hover, .carga.encima { border-color: var(--accent); background: var(--accent-wash); }
+.carga h2 { font-size: 18px; font-weight: 600; margin: 12px 0 6px; }
+.carga p { color: var(--ink-2); }
+.carga svg { width: 40px; height: 40px; color: var(--accent); }
+.procesando { text-align: center; color: var(--ink-2); margin: 64px 0; }
+.spinner { width: 28px; height: 28px; margin: 0 auto 12px; border-radius: 50%; border: 3px solid var(--track); border-top-color: var(--accent); animation: giro .8s linear infinite; }
+@keyframes giro { to { transform: rotate(360deg); } }
+.alerta { border: 1px solid var(--critical); border-left-width: 4px; background: var(--surface); padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; }
+.aviso { border: 1px solid var(--border); border-left: 4px solid var(--warning); background: var(--surface); padding: 8px 14px; border-radius: 8px; margin-bottom: 12px; color: var(--ink-2); font-size: 13px; }
+
+/* Tarjeta principal: como el visual "Avances de Estrategias" */
+.tablero { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.caja-tabla { border-radius: 0 0 12px 12px; }
+.titulo { border-radius: 11px 11px 0 0; background: var(--titulo-bg); color: var(--titulo-ink); border-bottom: 4px solid var(--titulo-borde); text-align: center; padding: 11px 16px; font-size: 19px; font-weight: 800; letter-spacing: .2px; }
+.titulo .acento { color: var(--good); }
+:root:not([data-tema="grafito"]) .titulo .acento { color: inherit; }
+.herr { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--grid); }
+.herr label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); font-weight: 600; }
+select { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-weight: 400; color: var(--ink); max-width: 320px; }
+.leyenda { display: flex; gap: 14px; flex-wrap: wrap; color: var(--ink-2); font-size: 12px; align-items: center; }
+.der-herr { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; position: relative; }
+.btn.mini { padding: 4px 10px; font-size: 12px; }
+.panel-semaforo { position: absolute; right: 0; top: calc(100% + 8px); z-index: 10; width: 390px; max-width: calc(100vw - 32px); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.14); padding: 14px 16px; }
+.panel-semaforo h3 { margin: 0; font-size: 14px; font-weight: 700; }
+.panel-semaforo .sub { color: var(--ink-2); font-size: 12px; margin: 2px 0 10px; }
+.meta-fila { display: grid; grid-template-columns: 96px auto auto; justify-content: space-between; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--grid); font-size: 13px; }
+.meta-fila label { display: flex; align-items: center; gap: 5px; color: var(--ink-2); font-size: 12px; white-space: nowrap; }
+.meta-fila input { width: 58px; border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; text-align: right; font-variant-numeric: tabular-nums; }
+.meta-fila input.malo-dato { border-color: var(--critical); outline: 1px solid var(--critical); }
+.panel-semaforo .pie { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 8px; }
+.panel-semaforo .error { color: var(--critical); font-size: 12px; min-height: 16px; }
+.caja-tabla { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: right; font-weight: 600; color: var(--ink-2); font-size: 12px; line-height: 1.25; padding: 9px 5px 8px; border-bottom: 2px solid var(--baseline); background: var(--surface); vertical-align: bottom; }
+th:first-child { text-align: left; padding-left: 16px; }
+td { padding: 8px 5px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; vertical-align: middle; }
+td:first-child { text-align: left; padding-left: 16px; white-space: normal; min-width: 170px; max-width: 300px; overflow-wrap: break-word; }
+tr.estrategia td { font-weight: 600; }
+tr.estrategia td:first-child { font-size: 14.5px; }
+tr.asesor td { color: var(--ink); background: var(--surface-2); font-weight: 400; }
+tr.asesor td:first-child { padding-left: 46px; }
+tr.total td { font-weight: 700; border-top: 2px solid var(--baseline); border-bottom: 0; }
+td.na { color: var(--muted); }
+.nombre { display: flex; align-items: flex-start; gap: 8px; }
+.nombre small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+.toggle { flex: none; width: 20px; height: 20px; margin-top: 1px; border: 1px solid var(--baseline); border-radius: 4px; background: var(--surface); cursor: pointer; font-size: 13px; line-height: 16px; padding: 0; color: var(--ink-2); }
+.toggle-vacio { flex: none; width: 20px; }
+
+/* Porcentaje con barra de avance y semáforo */
+.pct { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 56px; }
+.pct .fila { display: inline-flex; align-items: center; gap: 5px; }
+.pct .pista { width: 56px; height: 8px; background: var(--track); border-radius: 4px; position: relative; overflow: hidden; }
+.pct .relleno { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+.bueno .relleno { background: var(--good); } .regular .relleno { background: var(--warning); } .malo .relleno { background: var(--critical); } .neutro .relleno { background: var(--neutral-bar); }
+.est { width: 14px; height: 14px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 9px; font-weight: 800; font-style: normal; }
+.bueno .est { background: var(--good); color: var(--good-glyph); } .regular .est { background: var(--warning); color: var(--warning-glyph); } .malo .est { background: var(--critical); color: var(--critical-glyph); }
+.intensidad .pista { width: 52px; } .intensidad { min-width: 52px; }
+
+.fugas { display: inline-flex; align-items: center; gap: 6px; }
+.txt { border: 1px solid var(--border); background: var(--surface); border-radius: 6px; padding: 1px 7px; font-size: 11.5px; font-weight: 600; cursor: pointer; color: var(--ink); }
+.txt:hover { background: var(--accent-wash); border-color: var(--accent); }
+.txt[disabled] { opacity: .35; cursor: default; }
+
+/* Columnas plegables (Falta llamar · Llamadas): − las pliega, + las vuelve a mostrar */
+.cab-plegable { display: inline-flex; align-items: flex-end; gap: 6px; }
+.toggle:hover { border-color: var(--accent); background: var(--accent-wash); }
+th.plegada, td.plegada { width: 30px; min-width: 30px; padding-left: 4px; padding-right: 4px; text-align: center; background: var(--surface-2); }
+
+/* Tabla de abajo: los DNI de CPP, Nego, PP y Nro Pagos */
+.detalle { margin-top: 18px; }
+.detalle .titulo { font-size: 16px; padding: 9px 16px; }
+.vistas { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.vistas button { border: 0; border-right: 1px solid var(--border); background: var(--surface); padding: 6px 14px; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--ink-2); display: inline-flex; gap: 7px; align-items: baseline; }
+.vistas button:last-child { border-right: 0; }
+.vistas button:hover { background: var(--surface-2); }
+.vistas button b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.vistas button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.vistas button[aria-pressed="true"] b { color: inherit; }
+.vistas button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.vistas button[disabled] { cursor: default; opacity: .6; }
+.nota { color: var(--muted); font-size: 12px; }
+.caja-detalle { max-height: 560px; overflow: auto; border-radius: 0 0 12px 12px; }
+.caja-detalle thead th { position: sticky; top: 0; z-index: 1; }
+.tabla-detalle th, .tabla-detalle td { text-align: left; }
+.tabla-detalle th.num, .tabla-detalle td.num { text-align: right; }
+.tabla-detalle td:first-child { min-width: 0; max-width: none; }
+.tabla-detalle td.dni { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.tabla-detalle td.cod small { color: var(--muted); margin-left: 8px; }
+.tabla-detalle tr.vacio td { text-align: center; color: var(--muted); padding: 20px; }
+
+details.reglas { margin-top: 16px; }
+details.reglas summary { cursor: pointer; color: var(--ink-2); font-weight: 600; }
+details.reglas ul { color: var(--ink-2); margin: 8px 0 0; padding-left: 18px; }
+details.reglas li { margin: 3px 0; }
+
+.tooltip { position: fixed; z-index: 20; pointer-events: none; max-width: 320px; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; box-shadow: 0 4px 16px rgba(0,0,0,.14); }
+.tooltip b { display: block; font-size: 15px; font-weight: 600; }
+.tooltip span { display: block; color: var(--ink-2); }
+</style>
+</head>
+<body>
+<header class="barra">
+  <div class="marca">
+    <div class="logo">EMPRESA</div>
+    <div style="min-width:0">
+      <h1>Avance del predictivo <span id="demo" class="demo" hidden>DATOS DE PRUEBA</span></h1>
+      <p class="contexto" id="contexto">Sube los reportes del marcador</p>
+    </div>
+  </div>
+  <div class="acciones">
+    <button class="estado-bd" id="estadoBd" type="button" title="Probar la conexión otra vez">
+      <span class="punto"></span><span id="estadoBdTxt">Revisando la BD…</span>
+    </button>
+    <span class="actualizado" id="actualizado"></span>
+    <button class="btn primario" id="btnActualizar" hidden>
+      <svg class="ico" id="icoActualizar" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3"/></svg>
+      Actualizar
+    </button>
+    <button class="btn" id="btnNuevo" hidden>
+      <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 11V3M4.5 6.5 8 3l3.5 3.5M3 13h10"/></svg>
+      Cargar otros archivos
+    </button>
+  </div>
+</header>
+
+<main>
+  <div id="error" class="alerta" role="alert" hidden></div>
+
+  <section id="carga" class="carga" tabindex="0" role="button" aria-label="Subir reportes del predictivo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+    <h2>Arrastra aquí los reportes del predictivo</h2>
+    <p>o haz clic para elegirlos. Cada archivo es una estrategia; pueden ser de campañas distintas.</p>
+    <input type="file" id="archivo" accept=".csv,text/csv" multiple hidden>
+  </section>
+
+  <div id="procesando" class="procesando" hidden><div class="spinner"></div>Leyendo los archivos y cruzando con bd_crm…</div>
+
+  <section id="vista" hidden>
+    <div id="avisos"></div>
+    <div class="tablero">
+      <div class="titulo">Avances de Estrategias · <span class="acento">Predictivo</span></div>
+      <div class="herr">
+        <label>Asesor <select id="selAsesor"></select></label>
+        <div class="der-herr">
+          <div class="leyenda" id="leyenda"></div>
+          <button class="btn mini" id="btnSemaforo" type="button" aria-expanded="false" aria-controls="panelSemaforo">
+            <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 4.5h7M12.5 4.5h1M2.5 11.5h1M6.5 11.5h7"/><circle cx="11" cy="4.5" r="1.6"/><circle cx="5" cy="11.5" r="1.6"/></svg>
+            Semáforo
+          </button>
+          <div class="panel-semaforo" id="panelSemaforo" role="dialog" aria-label="Metas del semáforo" hidden>
+            <h3>Metas del semáforo</h3>
+            <p class="sub">Verde desde · rojo por debajo de · en medio, ámbar. Se guardan en este navegador.</p>
+            <div id="metas"></div>
+            <div class="error" id="errorMetas"></div>
+            <div class="pie">
+              <button class="btn mini" id="btnRestablecer" type="button">Volver a las de Analista</button>
+              <button class="btn mini primario" id="btnListo" type="button">Listo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="caja-tabla">
+        <table>
+          <thead><tr id="cabecera"></tr></thead>
+          <tbody id="cuerpo"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tablero detalle" id="detalle">
+      <div class="titulo">Clientes de CPP · Nego · PP · <span class="acento">Nro Pagos</span></div>
+      <div class="herr">
+        <div class="vistas" id="vistas" role="group" aria-label="Qué clientes ver"></div>
+        <div class="der-herr">
+          <span class="nota" id="notaDetalle"></span>
+          <button class="btn mini" id="btnCopiarSql" type="button" data-tip="Copiar para SQL&#10;Copia los DNI así: ('00000001','70000001',…)&#10;Pégalo después de IN en tu consulta">Copiar para SQL</button>
+          <button class="btn mini" id="btnTxtDetalle" type="button" data-tip="Descargar TXT&#10;Un DNI por línea, con sus ceros">TXT</button>
+        </div>
+      </div>
+      <div class="caja-tabla caja-detalle">
+        <table class="tabla-detalle">
+          <thead><tr id="cabDetalle"></tr></thead>
+          <tbody id="cuerpoDetalle"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <details class="reglas">
+      <summary>Cómo se calcula cada columna</summary>
+      <ul id="listaReglas"></ul>
+    </details>
+  </section>
+</main>
+
+<div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+
+<script>
+// ─────────────────────────────────────────────
+// Semáforo (ANALISIS-003, C5): verde = bueno, ámbar = regular, rojo = malo. Valores en %. Se ajusta aquí.
+// ─────────────────────────────────────────────
+// Metas de Analista (2026-09-24). bueno ≥ verde · malo < rojo · en medio, regular.
+const METAS_Analista = {
+  cobertura:  { verde: 90, rojo: 40, nombre: '%Cobertura' },
+  cd:         { verde: 10, rojo: 1,  nombre: '%CD' },
+  cpp:        { verde: 40, rojo: 10, nombre: '%CPP' },
+};
+const CLAVE_METAS = 'empresa.predictivo.metas.v1';
+const copiaMetas = (m) => JSON.parse(JSON.stringify(m));
+function leerMetas() {           // las que Analista dejó en este navegador, o las de fábrica
+  try {
+    const g = JSON.parse(localStorage.getItem(CLAVE_METAS) || 'null');
+    if (g && Object.keys(METAS_Analista).every((k) => g[k] && isFinite(g[k].verde) && isFinite(g[k].rojo) && g[k].rojo < g[k].verde)) {
+      const m = copiaMetas(METAS_Analista);
+      for (const k of Object.keys(m)) { m[k].verde = Number(g[k].verde); m[k].rojo = Number(g[k].rojo); }
+      return m;
+    }
+  } catch (e) { /* navegador sin almacenamiento: se usan las de fábrica */ }
+  return copiaMetas(METAS_Analista);
+}
+function guardarMetas() {
+  try { localStorage.setItem(CLAVE_METAS, JSON.stringify(UMBRALES)); } catch (e) { /* sin almacenamiento: vale solo esta sesión */ }
+}
+const UMBRALES = leerMetas();
+const fmtMeta = (n) => Number.isInteger(n) ? String(n) : String(n).replace(/(\.\d*?)0+$/, '$1');
+const INTENSIDAD_MAX = 5;
+// Tema de colores: grafito + neón (lo eligió Analista, 2026-09-24). Se puede probar otro con ?tema=neon o ?tema=esmeralda
+const TEMA = new URLSearchParams(location.search).get('tema');
+if (TEMA) document.documentElement.dataset.tema = TEMA;   // escala de la barra de Intensidad (como el Power BI: 0 a 5)
+
+// Columnas que Analista pliega o muestra según el día (van juntas y seguidas en COLUMNAS)
+const PLEGABLES = ['Falta llamar', 'Llamadas'];
+const CLAVE_PLEGAR = 'empresa.predictivo.plegadas.v1';
+function leerPlegado() { try { return localStorage.getItem(CLAVE_PLEGAR) === '1'; } catch (e) { return false; } }
+function guardarPlegado() { try { localStorage.setItem(CLAVE_PLEGAR, S.plegado ? '1' : '0'); } catch (e) { /* vale solo esta sesión */ } }
+
+let D = null, CLIENTES = [], ATENCIONES = new Map(), SETS = {};
+let PAGO_COD = new Map();     // cartera → códigos que cuentan como pago sin monto (CARTERA_B Activa, 44: 1111–1113)
+let ARCHIVOS = null;          // los mismos archivos, para volver a cruzar con la BD al pulsar Actualizar
+const S = { a: 'todos', abiertas: new Set(), plegado: leerPlegado(), vista: 'cpp' };
+
+const $ = (id) => document.getElementById(id);
+const nf = new Intl.NumberFormat('en-US');
+const fmtN = (n) => nf.format(Math.round(n));
+const fmtS = (n) => 'S/ ' + fmtM(n);
+const fmtM = (n) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtP = (x) => (x == null || !isFinite(x)) ? '—' : (x * 100).toFixed(2) + ' %';
+const div = (a, b) => b > 0 ? a / b : null;
+
+function el(tag, props = {}, ...hijos) {   // los textos van por textContent: los nombres vienen del archivo
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') n.className = v;
+    else if (k === 'text') n.textContent = v;
+    else if (k === 'style') n.setAttribute('style', v);
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (k === 'tip') n.dataset.tip = v;
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  for (const h of hijos.flat()) if (h != null) n.append(h.nodeType ? h : document.createTextNode(String(h)));
+  return n;
+}
+
+// ─────────────────────────────────────────────
+// Carga
+// ─────────────────────────────────────────────
+const zona = $('carga');
+zona.addEventListener('click', () => $('archivo').click());
+zona.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('archivo').click(); } });
+zona.addEventListener('dragover', (e) => { e.preventDefault(); zona.classList.add('encima'); });
+zona.addEventListener('dragleave', () => zona.classList.remove('encima'));
+zona.addEventListener('drop', (e) => { e.preventDefault(); zona.classList.remove('encima'); if (e.dataTransfer.files.length) subir(e.dataTransfer.files); });
+$('archivo').addEventListener('change', (e) => { if (e.target.files.length) subir(e.target.files); e.target.value = ''; });
+$('btnNuevo').addEventListener('click', () => {
+  $('vista').hidden = true; $('btnNuevo').hidden = true; $('btnActualizar').hidden = true; $('carga').hidden = false; $('error').hidden = true;
+  $('actualizado').textContent = ''; ARCHIVOS = null;
+  $('contexto').textContent = 'Sube los reportes del marcador';
+});
+$('btnActualizar').addEventListener('click', () => { if (ARCHIVOS) subir(ARCHIVOS, true); });
+$('estadoBd').addEventListener('click', revisarBD);
+
+async function subir(files, refresco = false) {
+  const lista = [...files];   // copia: el FileList del <input> se vacía cuando se limpia el control
+  const datos = new FormData();
+  for (const f of lista) datos.append('files[]', f);
+  $('error').hidden = true;
+  if (refresco) {            // se queda la tabla anterior, atenuada, mientras llega la nueva
+    $('vista').classList.add('recargando'); $('btnActualizar').disabled = true; $('icoActualizar').classList.add('girando');
+  } else {
+    $('carga').hidden = true; $('vista').hidden = true; $('procesando').hidden = false;
+  }
+  try {
+    const r = await fetch('/upload', { method: 'POST', body: datos });
+    const cuerpo = await r.json().catch(() => ({ error: 'El servidor no devolvió una respuesta válida.' }));
+    if (!r.ok || cuerpo.error) throw new Error(cuerpo.error || 'Error al procesar los archivos.');
+    ARCHIVOS = lista;
+    cargar(cuerpo, refresco);
+  } catch (err) {
+    if (!refresco) { $('procesando').hidden = true; $('carga').hidden = false; }
+    $('error').textContent = (refresco ? 'No se pudo actualizar: ' : '') + (err.message || 'No se pudo conectar con el servidor.');
+    $('error').hidden = false;
+  } finally {
+    $('vista').classList.remove('recargando'); $('btnActualizar').disabled = false; $('icoActualizar').classList.remove('girando');
+  }
+}
+
+// Indicador de conexión: al abrir, cada 2 minutos y al hacer clic en él
+function pintarBD(e) {
+  const b = $('estadoBd');
+  b.classList.toggle('ok', !!(e && e.conectado)); b.classList.toggle('mal', !!(e && !e.conectado));
+  if (!e) { $('estadoBdTxt').textContent = 'Revisando la BD…'; b.removeAttribute('data-tip'); return; }
+  $('estadoBdTxt').replaceChildren(...(e.conectado
+    ? ['bd_crm conectada', e.ms != null ? el('small', { text: ' · ' + e.ms + ' ms' }) : null]
+    : ['Sin conexión a la BD']).filter(Boolean));
+  b.dataset.tip = (e.conectado ? 'Conectada' : 'Sin conexión') + '\nProbado a las ' + e.hora + (e.error ? '\n' + e.error : '') + '\nClic para probar otra vez';
+}
+async function revisarBD() {
+  pintarBD(null);
+  try { pintarBD(await (await fetch('/estado_bd')).json()); }
+  catch { pintarBD({ conectado: false, hora: new Date().toLocaleTimeString('es-PE'), error: 'El servidor del tablero no responde (¿se cerró la ventana negra?).' }); }
+}
+revisarBD();
+setInterval(revisarBD, 120000);
+
+function cargar(data, refresco = false) {
+  D = data;
+  CLIENTES = data.clientes.map((r) => ({ e: r[0], dni: r[1], tel: r[2], int: r[3], est: r[4], key: r[0] + '|' + r[1] }));
+  ATENCIONES = new Map();
+  for (const r of data.atenciones) {
+    const k = r[0] + '|' + r[1];
+    if (!ATENCIONES.has(k)) ATENCIONES.set(k, []);
+    ATENCIONES.get(k).push({ as: r[2], g: r[3], cod: r[4], pro: r[5], pag: r[6], hora: r[8], car: r[9] });
+  }
+  SETS = Object.fromEntries(Object.entries(data.reglas.codigos).map(([k, v]) => [k, new Set(v)]));
+  SETS.Pago = new Set(data.reglas.codigos_pago);
+  PAGO_COD = new Map(Object.entries(data.reglas.pago_por_codigo || {}).map(([c, v]) => [Number(c), new Set(v)]));
+  if (!refresco) {
+    S.a = 'todos'; S.vista = 'cpp';
+    S.abiertas = new Set(data.estrategias.length <= 3 ? data.estrategias.map((_, i) => i) : []);
+  }
+  $('procesando').hidden = true; $('carga').hidden = true; $('vista').hidden = false; $('btnNuevo').hidden = false; $('btnActualizar').hidden = false;
+  $('actualizado').textContent = 'Actualizado ' + data.generado.slice(11, 19);
+  if (data.bd) pintarBD(data.bd);
+  $('demo').hidden = !data.demo;
+  const est = data.estrategias;
+  $('contexto').textContent = est.length === 1
+    ? [est[0].archivo, camp(est[0]), ventana(est[0])].filter(Boolean).join('   ·   ')
+    : est.length + ' archivos · ' + fmtN(CLIENTES.length) + ' clientes';
+  const avisoBD = data.bd && !data.bd.conectado
+    ? [el('div', { class: 'aviso', text: 'Sin conexión a bd_crm: solo se muestran los datos del marcador. Revisa la conexión y pulsa Actualizar. Detalle: ' + data.bd.error })] : [];
+  $('avisos').replaceChildren(...avisoBD, ...est.flatMap((m) => m.avisos.map((a) => el('div', { class: 'aviso', text: (est.length > 1 ? m.archivo + ': ' : '') + a }))));
+  armarAsesores();
+  if (S.a !== 'todos' && ![...$('selAsesor').options].some((o) => o.value === String(S.a))) S.a = 'todos';
+  $('selAsesor').value = String(S.a);
+  render();
+}
+const camp = (m) => m.campanas.map((c) => 'Campaña ' + c.id + (c.nombre ? ' · ' + c.nombre : '') + (c.cartera ? ' · ' + c.cartera : '')).join(' / ');
+const ventana = (m) => m.ventana[0] ? m.ventana[0] + ' → ' + m.ventana[1] : '';
+const campCorta = (m) => m.campanas.map((c) => 'Campaña ' + c.id + (c.cartera ? ' · ' + c.cartera : '')).join(' / ');
+const fechaCorta = (t) => t ? t.slice(8, 10) + '/' + t.slice(5, 7) + ' ' + t.slice(11, 16) : '';
+const ventanaCorta = (m) => m.ventana[0] ? fechaCorta(m.ventana[0]) + ' → ' + fechaCorta(m.ventana[1]) : '';
+
+// ─────────────────────────────────────────────
+// Cálculo: una estrategia (o todas) y un asesor (o todos)
+// ─────────────────────────────────────────────
+const hay = (cods, set) => { for (const c of cods) if (set.has(c)) return true; return false; };
+
+function calcular(e, a) {
+  const porAsesor = a !== 'todos';
+  const A = { clientes: 0, tocados: 0, llamadas: 0, cont: 0, cd: 0, cpp: 0, pp: 0, nego: 0, pagos: 0, pagosMonto: 0,
+              recupero: 0, promesas: 0, proyectado: 0, sinGest: 0, aband: 0, fugas: [], det: [] };
+  for (const c of CLIENTES) {
+    if (e !== 'todas' && c.e !== e) continue;
+    let ats = ATENCIONES.get(c.key) || [];
+    if (porAsesor) { ats = ats.filter((x) => x.as === a); if (!ats.length) continue; }
+    A.clientes++;
+    if (c.int > 0) { A.tocados++; A.llamadas += c.int; }
+    if (c.est === 'C') A.cont++;   // contestó: al menos un teléfono con Estado = Contestada
+    const cods = new Set(); let gest = false, pro = 0, pag = 0, pagoCod = false;
+    for (const x of ats) {
+      if (x.g > 0) gest = true;
+      for (const k of x.cod) cods.add(k);
+      pro = Math.max(pro, x.pro); pag += x.pag;
+      const pc = PAGO_COD.get(x.car);   // CARTERA_B Activa: el pago no está en la BD, cuenta el código (1111–1113)
+      if (pc && x.cod.some((k) => pc.has(k))) pagoCod = true;
+    }
+    const esCPP = hay(cods, SETS.CPP), esPP = hay(cods, SETS.PP), esNego = hay(cods, SETS.Nego);
+    const esPago = pag > 0 || pagoCod;
+    if (hay(cods, SETS.CD)) A.cd++;
+    if (esCPP) A.cpp++;
+    if (esPP) A.pp++;
+    if (esNego) A.nego++;
+    if (esPago) A.pagos++;
+    if (pag > 0) { A.pagosMonto++; A.recupero += pag; }   // el Ticket solo promedia pagos con monto
+    if (pro > 0) { A.promesas++; A.proyectado += pro; }
+    // Tabla de abajo: los mismos clientes que suman en CPP / Nego / PP / Nro Pagos (mismas reglas, mismo filtro)
+    if (esCPP || esPP || esNego || esPago) A.det.push({ c, ats, cods, pro, pag, cpp: esCPP, pp: esPP, nego: esNego, pago: esPago });
+    const contesto = porAsesor || c.est === 'C';
+    const sinGest = contesto && !gest;
+    const aband = !porAsesor && c.est === 'A';
+    if (sinGest) A.sinGest++;
+    if (aband) A.aband++;
+    if (sinGest || aband) A.fugas.push(c.dni);
+  }
+  A.porAsesor = porAsesor;
+  return A;
+}
+
+function semaforo(clave, v) {
+  const u = UMBRALES[clave];
+  if (!u || v == null) return 'neutro';
+  const p = v * 100;
+  return p >= u.verde ? 'bueno' : p < u.rojo ? 'malo' : 'regular';
+}
+
+// ─────────────────────────────────────────────
+// Tabla
+// ─────────────────────────────────────────────
+const COLUMNAS = [
+  ['Nro. Clientes', 'Clientes del archivo (DNI únicos). En la fila de un asesor: clientes que atendió.'],
+  ['Cobertura', 'Clientes que el predictivo marcó al menos una vez.'],
+  ['%Cobertura', 'Cobertura ÷ Nro. Clientes: el avance real del marcador.'],
+  ['Falta llamar', 'Clientes del archivo que todavía no se marcaron.'],
+  ['Llamadas', 'Suma de la columna Intento de todos sus teléfonos.'],
+  ['Intensidad', 'Llamadas ÷ Cobertura: veces que se marcó a cada DNI, en promedio.'],
+  ['Contactados', 'Clientes que contestaron, sea el titular o un tercero: al menos un teléfono con Estado = Contestada. CD, en cambio, es solo el contacto directo con el titular. Sale del archivo, no necesita la BD.'],
+  ['%Contactabilidad', 'Contactados ÷ Cobertura: de los clientes marcados, cuántos contestaron.'],
+  ['CD', 'Clientes con contacto directo en la gestión del predictivo.'],
+  ['%CD', 'CD ÷ Cobertura (solo los que el predictivo tocó).'],
+  ['CPP', 'Clientes con código CPP en la gestión del predictivo. Sus DNI, en la tabla de abajo.'],
+  ['%CPP', 'CPP ÷ CD.'],
+  ['Nego', 'Clientes con 1117 (En negociación). Sus DNI, en la tabla de abajo.'],
+  ['PP', 'Clientes con código PP. Sus DNI, en la tabla de abajo.'],
+  ['Nro Pagos', 'Clientes con pago el mismo día de su gestión 1111/1112. En CARTERA_B Activa (cartera 44), que no registra pagos en la BD: clientes con 1111–1113, sin monto. Sus DNI, en la tabla de abajo.'],
+  ['Ticket (S/)', 'Recupero ÷ pagos con monto, en soles (los de CARTERA_B Activa no tienen monto).'],
+  ['Proyectado (S/)', 'Suma de las promesas (negociación) registradas en la gestión del predictivo, en soles.'],
+  ['Fugas', 'Contestó y no se tipificó, o abandonada. El botón TXT descarga sus DNI.'],
+];
+
+function armarAsesores() {
+  const usados = new Set([].concat(...[...ATENCIONES.values()].map((l) => l.map((x) => x.as))));
+  const lista = [...usados].sort((x, y) => D.asesores[x].localeCompare(D.asesores[y]));
+  $('selAsesor').replaceChildren(el('option', { value: 'todos', text: 'Todos los asesores' }),
+    ...lista.map((a) => el('option', { value: String(a), text: D.asesores[a] })));
+  $('selAsesor').onchange = (ev) => { S.a = ev.target.value === 'todos' ? 'todos' : Number(ev.target.value); render(); };
+}
+
+function asesoresDe(i) {
+  const n = new Map();
+  for (const c of CLIENTES) {
+    if (c.e !== i) continue;
+    for (const a of new Set((ATENCIONES.get(c.key) || []).map((x) => x.as))) n.set(a, (n.get(a) || 0) + 1);
+  }
+  return [...n.entries()].sort((x, y) => y[1] - x[1]).map(([a]) => a);
+}
+
+// Columnas a pintar: si están plegadas, Falta llamar y Llamadas se vuelven una sola columna angosta con "+"
+function columnasVisibles() {
+  const out = [];
+  for (const [n, t] of COLUMNAS) {
+    if (S.plegado && PLEGABLES.includes(n)) { if (n === PLEGABLES[0]) out.push({ plegada: true }); continue; }
+    out.push({ n, t });
+  }
+  return out;
+}
+function plegar() { S.plegado = !S.plegado; guardarPlegado(); render(); }
+// Cabeceras largas: se pueden partir con guion (Contac-tados) para que la tabla quepa en pantallas de 1366 px
+const ROTULOS = { 'Contactados': 'Contac\u00ADtados', '%Contactabilidad': '%Contacta\u00ADbilidad' };
+const rotulo = (n) => ROTULOS[n] || n;
+
+function render() {
+  $('cabecera').replaceChildren(el('th', { text: 'Nombre Estrategia' }), ...columnasVisibles().map((col) => {
+    if (col.plegada) return el('th', { class: 'plegada', tip: PLEGABLES.join(' · ') + '\nPlegadas: clic en + para mostrarlas' },
+      el('button', { class: 'toggle', type: 'button', 'aria-expanded': 'false', 'aria-label': 'Mostrar las columnas ' + PLEGABLES.join(' y '), text: '+', onclick: plegar }));
+    if (col.n === PLEGABLES[0]) return el('th', { tip: col.n + '\n' + col.t + '\nClic en − para plegar ' + PLEGABLES.join(' y ') },
+      el('span', { class: 'cab-plegable' },
+        el('button', { class: 'toggle', type: 'button', 'aria-expanded': 'true', 'aria-label': 'Plegar las columnas ' + PLEGABLES.join(' y '), text: '−', onclick: plegar }),
+        col.n));
+    return el('th', { text: rotulo(col.n), tip: col.n + '\n' + col.t });
+  }));
+  const filas = [];
+  D.estrategias.forEach((m, i) => {
+    const nombre = m.archivo.replace(/\.csv$/i, '');
+    const asesores = S.a === 'todos' ? asesoresDe(i) : [];
+    const A = calcular(i, S.a);
+    if (S.a !== 'todos' && A.clientes === 0) return;   // ese asesor no atendió nada en esta estrategia
+    filas.push(fila('estrategia', nombre, [campCorta(m), ventanaCorta(m)], A,
+      { toggle: asesores.length ? i : null, txtNombre: nombre, tipNombre: [m.archivo, camp(m), ventana(m)].filter(Boolean).join('\n') }));
+    if (asesores.length && S.abiertas.has(i)) {
+      for (const a of asesores) filas.push(fila('asesor', D.asesores[a], null, calcular(i, a), { txtNombre: nombre + '_' + D.asesores[a].split(' - ')[0] }));
+    }
+  });
+  if (D.estrategias.length > 1) filas.push(fila('total', 'Total', null, calcular('todas', S.a), { txtNombre: 'todas_las_estrategias' }));
+  $('cuerpo').replaceChildren(...filas);
+  renderLeyenda(); renderReglas(); renderDetalle();
+}
+
+function pct(clave, v, tipTxt) {
+  const e = semaforo(clave, v);
+  const glifo = { bueno: '✓', regular: '!', malo: '✕' }[e];
+  const u = UMBRALES[clave];
+  const tip = fmtP(v) + '\n' + tipTxt + (u ? '\nBueno ≥ ' + fmtMeta(u.verde) + ' % · Malo < ' + fmtMeta(u.rojo) + ' %' : '');
+  return el('span', { class: 'pct ' + e, tip },
+    el('span', { class: 'fila' }, glifo ? el('i', { class: 'est', 'aria-hidden': 'true', text: glifo }) : null, fmtP(v)),
+    el('span', { class: 'pista' }, v == null ? null : el('span', { class: 'relleno', style: 'width:' + Math.min(100, v * 100) + '%' })));
+}
+
+function intensidad(v) {
+  return el('span', { class: 'pct intensidad neutro', tip: (v == null ? '—' : v.toFixed(1)) + '\nLlamadas por DNI tocado' },
+    el('span', { class: 'fila' }, v == null ? '—' : v.toFixed(1)),
+    el('span', { class: 'pista' }, v == null ? null : el('span', { class: 'relleno', style: 'width:' + Math.min(100, v / INTENSIDAD_MAX * 100) + '%' })));
+}
+
+// El nombre del archivo solo se parte en los "_" (nunca a mitad de palabra)
+function cortable(txt) {
+  const partes = String(txt).split('_');
+  return partes.flatMap((p, i) => i < partes.length - 1 ? [document.createTextNode(p + '_'), el('wbr')] : [document.createTextNode(p)]);
+}
+
+function fila(tipo, nombre, detalle, A, op = {}) {
+  const na = () => el('td', { class: 'na', text: '—' });
+  const esAsesor = tipo === 'asesor' || A.porAsesor;
+  const abierta = op.toggle != null && S.abiertas.has(op.toggle);
+  const primera = el('td', {}, el('div', { class: 'nombre' },
+    op.toggle != null
+      ? el('button', { class: 'toggle', 'aria-expanded': String(abierta), 'aria-label': abierta ? 'Ocultar asesores' : 'Ver asesores', text: abierta ? '−' : '+',
+          onclick: () => { abierta ? S.abiertas.delete(op.toggle) : S.abiertas.add(op.toggle); render(); } })
+      : (tipo === 'asesor' ? null : el('span', { class: 'toggle-vacio' })),
+    el('div', { tip: op.tipNombre || null }, cortable(nombre), ...(detalle || []).filter(Boolean).map((t) => el('small', { text: t })))));
+  const baseCD = esAsesor ? A.clientes : A.tocados;
+  const sinBD = D.bd && !D.bd.conectado;
+  const nb = () => el('td', { class: 'na', text: '—', tip: 'Sin conexión a la BD\nEste dato sale de la gestión en bd_crm' });
+  const C = {   // una celda por columna (mismo nombre que en COLUMNAS)
+    'Nro. Clientes': el('td', { text: fmtN(A.clientes), tip: fmtN(A.clientes) + '\n' + (esAsesor ? 'Clientes que atendió' : 'Clientes del archivo') }),
+    'Cobertura': esAsesor ? na() : el('td', { text: fmtN(A.tocados) }),
+    '%Cobertura': esAsesor ? na() : el('td', {}, pct('cobertura', div(A.tocados, A.clientes), fmtN(A.tocados) + ' de ' + fmtN(A.clientes) + ' clientes marcados')),
+    'Falta llamar': esAsesor ? na() : el('td', { text: fmtN(A.clientes - A.tocados) }),
+    'Llamadas': esAsesor ? na() : el('td', { text: fmtN(A.llamadas) }),
+    'Intensidad': esAsesor ? na() : el('td', {}, intensidad(div(A.llamadas, A.tocados))),
+    // Contactados sale del archivo del marcador: se muestra aunque no haya BD. En la fila de un asesor
+    // todos sus clientes contestaron (los atendió), así que ahí no aporta.
+    'Contactados': esAsesor ? na() : el('td', { text: fmtN(A.cont) }),
+    '%Contactabilidad': esAsesor ? na() : el('td', {}, pct(null, div(A.cont, A.tocados), fmtN(A.cont) + ' de ' + fmtN(A.tocados) + ' clientes marcados contestaron\nSin semáforo: no hay meta definida')),
+  };
+  if (sinBD) {
+    for (const k of ['CD', '%CD', 'CPP', '%CPP', 'Nego', 'PP', 'Nro Pagos', 'Ticket (S/)', 'Proyectado (S/)', 'Fugas']) C[k] = nb();
+  } else {
+    Object.assign(C, {
+      'CD': el('td', { text: fmtN(A.cd) }),
+      '%CD': el('td', {}, esAsesor
+        ? pct(null, div(A.cd, baseCD), fmtN(A.cd) + ' de ' + fmtN(baseCD) + ' atendidos (sin semáforo: otra base)')
+        : pct('cd', div(A.cd, baseCD), fmtN(A.cd) + ' de ' + fmtN(baseCD) + ' tocados')),
+      'CPP': el('td', { text: fmtN(A.cpp) }),
+      '%CPP': el('td', {}, pct('cpp', div(A.cpp, A.cd), fmtN(A.cpp) + ' de ' + fmtN(A.cd) + ' CD')),
+      'Nego': el('td', { text: fmtN(A.nego) }),
+      'PP': el('td', { text: fmtN(A.pp) }),
+      'Nro Pagos': el('td', { text: A.pagos ? fmtN(A.pagos) : '',
+        tip: A.pagos > A.pagosMonto ? fmtN(A.pagos) + ' clientes con pago\n' + fmtN(A.pagosMonto) + ' con monto en la BD\n' + fmtN(A.pagos - A.pagosMonto) + ' de CARTERA_B Activa: cuentan por el código, sin monto' : null }),
+      'Ticket (S/)': A.pagosMonto
+        ? el('td', { text: fmtM(A.recupero / A.pagosMonto), tip: fmtS(A.recupero) + '\nRecupero total de ' + fmtN(A.pagosMonto) + ' pagos con monto' })
+        : A.pagos ? el('td', { class: 'na', text: '—', tip: 'Sin monto\nCARTERA_B Activa no registra pagos en la BD' }) : el('td', { text: '' }),
+      'Proyectado (S/)': el('td', { text: A.proyectado ? fmtM(A.proyectado) : '', tip: A.promesas ? fmtN(A.promesas) + ' promesas' : null }),
+      'Fugas': el('td', {}, el('span', { class: 'fugas', tip: fmtN(A.fugas.length) + ' fugas\n' + fmtN(A.sinGest) + ' contestó y no se tipificó' + (esAsesor ? '' : '\n' + fmtN(A.aband) + ' abandonadas') },
+        fmtN(A.fugas.length),
+        el('button', { class: 'txt', disabled: A.fugas.length === 0, 'aria-label': 'Descargar DNI de las fugas en TXT', text: 'TXT',
+          onclick: () => descargarTxt(A.fugas, 'fugas_' + op.txtNombre) }))),
+    });
+  }
+  const celdas = columnasVisibles().map((col) => col.plegada ? el('td', { class: 'plegada' }) : C[col.n]);
+  return el('tr', { class: tipo }, primera, ...celdas);
+}
+
+// ─────────────────────────────────────────────
+// Tabla de abajo: los clientes de CPP / Nego / PP / Nro Pagos con su DNI.
+// Sale de calcular() (mismo filtro de asesor, mismas reglas): cada pestaña cuenta lo mismo que el Total de arriba.
+// ─────────────────────────────────────────────
+const VISTAS = [
+  { k: 'cpp',   n: 'CPP',       set: 'CPP',  f: (d) => d.cpp },
+  { k: 'nego',  n: 'Nego',      set: 'Nego', f: (d) => d.nego },
+  { k: 'pp',    n: 'PP',        set: 'PP',   f: (d) => d.pp },
+  { k: 'pagos', n: 'Nro Pagos', set: 'Pago', f: (d) => d.pago },
+];
+const nombreArchivo = (m) => m.archivo.replace(/\.csv$/i, '');
+// Nombre del código; algunos cambian según la cartera (CARTERA_B Activa: 1113 = Pago confirmado por cliente)
+const tipif = (k, car) => ((D.tipificaciones_cartera || {})[String(car)] || {})[String(k)]
+  || (D.tipificaciones && D.tipificaciones[String(k)]) || '';
+// Códigos que cuentan como pago para ese cliente: 1111/1112 y, en CARTERA_B Activa, 1111–1113
+function codigosPago(d) {
+  const s = new Set(SETS.Pago);
+  for (const x of d.ats) for (const k of (PAGO_COD.get(x.car) || [])) s.add(k);
+  return s;
+}
+
+function renderDetalle() {
+  const sinBD = D.bd && !D.bd.conectado;
+  const A = calcular('todas', S.a);
+  const v = VISTAS.find((x) => x.k === S.vista) || VISTAS[0];
+  const varios = D.estrategias.length > 1;
+
+  $('vistas').replaceChildren(...VISTAS.map((x) => el('button', {
+    type: 'button', 'aria-pressed': String(x.k === v.k), disabled: sinBD,
+    onclick: () => { S.vista = x.k; renderDetalle(); },
+  }, x.n, el('b', { text: sinBD ? '—' : fmtN(A.det.filter(x.f).length) }))));
+
+  const cab = [['DNI'], ...(varios ? [['Estrategia']] : []), ['Asesor'], ['Tipificación'], ['Proyectado (S/)', 'num'], ['Pago (S/)', 'num'], ['Llamada']];
+  $('cabDetalle').replaceChildren(...cab.map(([t, c]) => el('th', { class: c || null, text: t })));
+
+  // Código que se muestra: el menor de esa pestaña (1111 es el mejor); los demás del cliente van al lado
+  const lista = sinBD ? [] : A.det.filter(v.f).map((d) => {
+    const cods = [...d.cods].sort((x, y) => x - y);
+    const setVista = v.k === 'pagos' ? codigosPago(d) : SETS[v.set];
+    const principal = cods.find((k) => setVista.has(k)) ?? cods[0];
+    const at = d.ats.find((x) => x.cod.includes(principal)) || d.ats[0] || {};
+    return { d, cods, principal, car: at.car, hora: at.hora || '', asesores: [...new Set(d.ats.map((x) => D.asesores[x.as]))].join(' / ') };
+  });
+  lista.sort((x, y) => (x.d.c.e - y.d.c.e) || (x.principal - y.principal) || (y.d.pag - x.d.pag) || (y.d.pro - x.d.pro) || x.d.c.dni.localeCompare(y.d.c.dni));
+
+  const filas = lista.map((r) => {
+    const otros = r.cods.filter((k) => k !== r.principal);
+    const m = D.estrategias[r.d.c.e];
+    return el('tr', {},
+      el('td', { class: 'dni', text: r.d.c.dni }),
+      varios ? el('td', { text: nombreArchivo(m), tip: [m.archivo, camp(m)].filter(Boolean).join('\n') }) : null,
+      el('td', { text: r.asesores }),
+      el('td', { class: 'cod', tip: r.cods.map((k) => k + ' · ' + tipif(k, r.car)).join('\n') },
+        r.principal + ' · ' + tipif(r.principal, r.car), otros.length ? el('small', { text: '+ ' + otros.join(', ') }) : null),
+      el('td', { class: 'num', text: r.d.pro > 0 ? fmtM(r.d.pro) : '' }),
+      r.d.pag > 0 ? el('td', { class: 'num', text: fmtM(r.d.pag) })
+        : r.d.pago ? el('td', { class: 'num na', text: 'sin monto', tip: 'Sin monto\nCARTERA_B Activa no registra pagos en la BD: cuenta por el código' })
+        : el('td', { class: 'num' }),
+      el('td', { text: fechaCorta(r.hora) }));
+  });
+  if (!filas.length) {
+    filas.push(el('tr', { class: 'vacio' }, el('td', { colspan: String(cab.length),
+      text: sinBD ? 'Sin conexión a la BD: esta tabla sale de la gestión en bd_crm. Revisa la conexión y pulsa Actualizar.'
+                  : 'No hay clientes en ' + v.n + (S.a !== 'todos' ? ' para este asesor.' : '.') })));
+  }
+  $('cuerpoDetalle').replaceChildren(...filas);
+
+  const dnis = lista.map((r) => r.d.c.dni);
+  const alcance = (varios ? 'todas_las_estrategias' : nombreArchivo(D.estrategias[0])) + (S.a !== 'todos' ? '_' + D.asesores[S.a].split(' - ')[0] : '');
+  $('notaDetalle').textContent = sinBD ? '' : fmtN(lista.length) + ' clientes' + (S.a !== 'todos' ? ' · ' + D.asesores[S.a] : '');
+  const bCopiar = $('btnCopiarSql'), bTxt = $('btnTxtDetalle');
+  clearTimeout(bCopiar._t); bCopiar.textContent = 'Copiar para SQL';   // al cambiar de pestaña no queda el "Copiado" de otra
+  bCopiar.disabled = bTxt.disabled = dnis.length === 0;
+  bTxt.onclick = () => descargarTxt(dnis, v.n + '_' + alcance);
+  bCopiar.onclick = async () => {
+    const ok = await copiar('(' + [...new Set(dnis)].map((x) => "'" + x.replace(/'/g, "''") + "'").join(',') + ')');
+    bCopiar.textContent = ok ? 'Copiado ✓ ' + fmtN(new Set(dnis).size) + ' DNI' : 'No se pudo copiar';
+    clearTimeout(bCopiar._t); bCopiar._t = setTimeout(() => { bCopiar.textContent = 'Copiar para SQL'; }, 2200);
+  };
+}
+
+async function copiar(texto) {
+  try { await navigator.clipboard.writeText(texto); return true; } catch (e) { /* sigue con el método antiguo */ }
+  const t = el('textarea', { style: 'position:fixed; left:-9999px; top:0' });
+  t.value = texto; document.body.append(t); t.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  t.remove();
+  return ok;
+}
+
+function renderLeyenda() {
+  const g = (cls, glifo, txt) => el('span', { class: 'pct ' + cls, style: 'flex-direction:row; min-width:0; gap:5px' }, el('i', { class: 'est', text: glifo }), txt);
+  $('leyenda').replaceChildren(
+    g('bueno', '✓', 'Bueno'), g('regular', '!', 'Regular'), g('malo', '✕', 'Malo'),
+    el('span', { text: Object.values(UMBRALES).map((u) => u.nombre + ' verde ≥ ' + fmtMeta(u.verde) + ' % · rojo < ' + fmtMeta(u.rojo) + ' %').join('   |   ') }));
+}
+
+// ─────────────────────────────────────────────
+// Panel "Semáforo": Analista cambia las metas y la tabla se repinta al momento
+// ─────────────────────────────────────────────
+function armarPanelMetas() {
+  $('metas').replaceChildren(...Object.entries(UMBRALES).map(([k, u]) => {
+    const campo = (valor, etiqueta) => el('input', { type: 'number', min: '0', max: '100', step: '0.1', value: fmtMeta(valor), 'aria-label': u.nombre + ': ' + etiqueta });
+    const inV = campo(u.verde, 'verde desde'), inR = campo(u.rojo, 'rojo por debajo de');
+    const aplicar = () => {
+      const v = parseFloat(inV.value), r = parseFloat(inR.value);
+      const ok = isFinite(v) && isFinite(r) && v >= 0 && v <= 100 && r >= 0 && r <= 100 && r < v;
+      inV.classList.toggle('malo-dato', !ok); inR.classList.toggle('malo-dato', !ok);
+      $('errorMetas').textContent = ok ? '' : u.nombre + ': el rojo tiene que ser menor que el verde (entre 0 y 100).';
+      if (!ok) return;
+      UMBRALES[k].verde = v; UMBRALES[k].rojo = r; guardarMetas();
+      if (D) render(); else renderLeyenda();
+    };
+    inV.addEventListener('input', aplicar); inR.addEventListener('input', aplicar);
+    return el('div', { class: 'meta-fila' }, el('strong', { text: u.nombre }),
+      el('label', {}, 'verde ≥', inV, '%'), el('label', {}, 'rojo <', inR, '%'));
+  }));
+}
+function cerrarPanel() { $('panelSemaforo').hidden = true; $('btnSemaforo').setAttribute('aria-expanded', 'false'); }
+$('btnSemaforo').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const abrir = $('panelSemaforo').hidden;
+  if (abrir) { armarPanelMetas(); $('errorMetas').textContent = ''; }
+  $('panelSemaforo').hidden = !abrir; $('btnSemaforo').setAttribute('aria-expanded', String(abrir));
+});
+$('btnListo').addEventListener('click', cerrarPanel);
+$('btnRestablecer').addEventListener('click', () => {
+  const m = copiaMetas(METAS_Analista);
+  for (const k of Object.keys(UMBRALES)) Object.assign(UMBRALES[k], m[k]);
+  guardarMetas(); armarPanelMetas(); $('errorMetas').textContent = '';
+  if (D) render(); else renderLeyenda();
+});
+document.addEventListener('click', (e) => { if (!$('panelSemaforo').hidden && !e.target.closest('#panelSemaforo, #btnSemaforo')) cerrarPanel(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('panelSemaforo').hidden) cerrarPanel(); });
+
+function renderReglas() {
+  const r = D.reglas, c = r.codigos;
+  const items = [
+    ...COLUMNAS.map(([n, t]) => n + ': ' + t),
+    'Una fila del archivo del marcador es un teléfono con el resultado de su último intento; Intento = veces que se marcó.',
+    'Solo cuenta lo que generó el predictivo: la gestión del mismo teléfono y DNI registrada entre ' + r.minutos_antes + ' min antes y ' + r.minutos_despues + ' min después de la llamada contestada, dentro de las fechas del archivo.',
+    'Códigos: CD ' + c.CD.join(', ') + ' · CPP ' + c.CPP.join(', ') + ' · PP ' + c.PP.join(', ') + ' · Nego ' + c.Nego.join(', ') + '. Un cliente cuenta si al menos una de sus gestiones está en la lista.',
+    'Pagos en dólares × ' + r.tc_dolar + '. Proyectado: la promesa mayor de cada cliente.',
+    ...Object.entries(r.pago_por_codigo || {}).map(([car, cs]) => 'Cartera ' + car + (car === '44' ? ' (CARTERA_B Activa)' : '') +
+      ': no registra pagos en la BD. Ahí Nro Pagos cuenta a los clientes con ' + cs.join(', ') + ' en la gestión del predictivo, sin monto (no entran al Ticket).' +
+      (Object.keys((D.tipificaciones_cartera || {})[car] || {}).length ? ' En esa cartera, ' + Object.entries(D.tipificaciones_cartera[car]).map(([k, n]) => k + ' = ' + n).join(', ') + '.' : '')),
+    'Tabla de abajo: un renglón por cliente, con los mismos clientes que suman en CPP, Nego, PP y Nro Pagos del Total de arriba (y el mismo filtro de asesor). CPP incluye a PP y a Nego. Tipificación: el mejor código de la pestaña (1111 es el mejor); al lado, los otros códigos que tuvo. Llamada: hora de la llamada contestada.',
+    'Falta llamar y Llamadas se pliegan con el botón − de su cabecera y vuelven con +; el tablero recuerda cómo las dejaste.',
+    ...D.estrategias.map((m) => m.archivo + ': ' + fmtN(m.diagnostico.con_gestion) + ' de ' + fmtN(m.diagnostico.contestadas) + ' llamadas contestadas tienen gestión' +
+      (m.diagnostico.desfase_mediana != null ? ' (la gestión queda a ' + m.diagnostico.desfase_mediana + ' min de la llamada, mediana)' : '') + '.'),
+  ];
+  $('listaReglas').replaceChildren(...items.map((t) => el('li', { text: t })));
+}
+
+// ─────────────────────────────────────────────
+// TXT: un DNI por línea, tal cual viene en el archivo (con sus ceros)
+// ─────────────────────────────────────────────
+const slug = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '');
+function descargarTxt(dnis, nombre) {
+  const unicos = [...new Set(dnis)];
+  if (!unicos.length) return;
+  const blob = new Blob([unicos.join('\r\n') + '\r\n'], { type: 'text/plain;charset=utf-8' });
+  const a = el('a', { href: URL.createObjectURL(blob), download: slug(nombre) + '.txt' });
+  document.body.append(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+}
+
+// ─────────────────────────────────────────────
+// Tooltip
+// ─────────────────────────────────────────────
+const tt = $('tooltip');
+function mostrarTip(o, x, y) {
+  const l = o.dataset.tip.split('\n');
+  tt.replaceChildren(el('b', { text: l[0] }), ...l.slice(1).map((t) => el('span', { text: t })));
+  tt.hidden = false;
+  const r = tt.getBoundingClientRect();
+  tt.style.left = Math.max(8, Math.min(window.innerWidth - r.width - 8, x + 14)) + 'px';
+  tt.style.top = Math.max(8, y - r.height - 10) + 'px';
+}
+document.addEventListener('pointermove', (e) => { const o = e.target.closest('[data-tip]'); if (o) mostrarTip(o, e.clientX, e.clientY); else tt.hidden = true; });
+document.addEventListener('focusin', (e) => { const o = e.target.closest('[data-tip]'); if (o) { const r = o.getBoundingClientRect(); mostrarTip(o, r.left + 20, r.top); } });
+document.addEventListener('focusout', () => { tt.hidden = true; });
+</script>
+</body>
+</html>

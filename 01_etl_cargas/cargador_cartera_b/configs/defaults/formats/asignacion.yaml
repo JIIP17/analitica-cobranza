@@ -1,0 +1,125 @@
+sheets:
+  ASIGNACION:
+    aliases: ["asignacion", "asignación", "hoja1"]
+    required_headers:
+      fecha_proceso: ["Fecha Proceso"]
+      tipo_documento: ["Tipo Documento"]
+      nro_documento: ["Nro Documento"]
+      nombre_cliente: ["Nombre Del Cliente"]
+      genero: ["Genero", "Género"]
+      segmento_sbs: ["Segmento SBS (Tipo De Crédito)"]
+      operacion: ["Operación"]
+      producto: ["Producto"]
+      nombre_empresa: ["Nombre Empresa"]
+      monto_desembolsado: ["Monto Desembolsado"]
+      moneda: ["Moneda"]
+      plazo_total: ["Plazo Del Crédito Total"]
+      plazo_remanente: ["Plazo Del Crédito Remanente"]
+      cuotas_vencidas: ["Cuotas Vencidas"]
+      monto_total_cuotas_vencidas: ["Monto Total Cuotas Vencidas"]
+      dias_mora: ["Días Mora", "DIAS MORA"]
+      ultima_fecha_pago: ["Ultima Fecha De Pago", "Última Fecha De Pago"]
+      saldo_capital_actual_mo: ["Saldo Capital Actual MO"]
+      saldo_capital_actual_mn: ["Saldo Capital Actual MN"]
+      interes: ["Interés"]
+      comision: ["Comisión"]
+      otros: ["Otros"]
+      total_deuda: ["Total Deuda"]
+      estado: ["Estado"]
+      calif_sbs_envio: ["Calificación SBS Al Momento Del Envio", "Calificación SBS Al Momento Del Envío"]
+      calif_interna_envio: ["Calificación Interna Al Momento Del Envio", "Calificación Interna Al Momento Del Envío"]
+      ciclo_mora_asignacion: ["Ciclo De Mora (Asignación)", "CICLO"]
+      prioridad_gestion: ["Prioridad Gestión"]
+      fecha_vencimiento: ["Fecha De Vencimiento"]
+      documento: ["DOCUMENTO"]
+      cuenta: ["CUENTA", "Operación", "Operacion"]
+      asignacion: ["ASIGNACION", "Asignación"]      
+      grupo_producto: ["Grupo_Producto"]
+      total_deuda_solarizado: ["Total Deuda Solarizado"]
+      ciclo: ["CICLO"]
+    types:
+      fecha_proceso: date
+      tipo_documento: string
+      nro_documento: string
+      nombre_cliente: string
+      genero: string
+      segmento_sbs: string
+      operacion: string
+      producto: string
+      nombre_empresa: string
+      monto_desembolsado: decimal
+      moneda: string
+      plazo_total: int
+      plazo_remanente: int
+      cuotas_vencidas: int
+      monto_total_cuotas_vencidas: decimal
+      dias_mora: int
+      ultima_fecha_pago: date
+      saldo_capital_actual_mo: decimal
+      saldo_capital_actual_mn: decimal
+      interes: decimal
+      comision: decimal
+      otros: decimal
+      total_deuda: decimal
+      estado: string
+      calif_sbs_envio: string
+      calif_interna_envio: string
+      ciclo_mora_asignacion: string
+      prioridad_gestion: string
+      fecha_vencimiento: date
+      documento: string
+      cuenta: string
+      asignacion: string
+      grupo_producto: string
+      total_deuda_solarizado: decimal
+      ciclo: string
+
+  TELEFONO:
+    aliases: ["telefono", "teléfono", "telefonos", "teléfonos"]
+    required_headers:
+      fecha_proceso: ["Fecha Proceso"]
+      tipo_documento: ["Tipo Documento"]
+      nro_documento: ["Nro Documento"]
+      nombre_cliente: ["Nombre Del Cliente"]
+      secuencia: ["Secuencia"]
+      nro_telefono: ["Nro Teléfono", "Número Teléfono", "Celular"]
+      tipo_telefono: ["Tipo Teléfono"]
+      tipo_numero: ["Tipo Numero", "Tipo Número"]
+      cuenta: ["CUENTA"]
+      asignacion: ["ASIGNACION", "Asignación"]
+    types:
+      fecha_proceso: date
+      tipo_documento: string
+      nro_documento: string
+      nombre_cliente: string
+      secuencia: int
+      nro_telefono: string
+      tipo_telefono: string
+      tipo_numero: string
+      cuenta: string
+      asignacion: string
+
+  CORREO:
+    aliases: ["correo", "correos", "email", "emails"]
+    required_headers:
+      fecha_proceso: ["Fecha Proceso"]
+      tipo_documento: ["Tipo Documento"]
+      nro_documento: ["Nro Documento"]
+      nombre_cliente: ["Nombre Del Cliente"]
+      secuencia: ["Secuencia"]
+      correo_electronico: ["Correo Electrónico", "Correo", "Email"]
+      cuenta: ["CUENTA"]
+      asignacion: ["ASIGNACION", "Asignación"]
+    types:
+      fecha_proceso: date
+      tipo_documento: string
+      nro_documento: string
+      nombre_cliente: string
+      secuencia: int
+      correo_electronico: string
+      cuenta: string
+      asignacion: string
+
+rules:
+  strict_schema: true
+  fuzzy_threshold: 0.9

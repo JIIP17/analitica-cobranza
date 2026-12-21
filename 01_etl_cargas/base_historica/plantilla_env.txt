@@ -1,0 +1,12 @@
+# Base HT (bd_historico) · plantilla del .env. NO la copies a mano: instalar_base_ht.ps1 crea el .env con claves nuevas.
+# El .env no se comparte ni se sube a ningún lado.
+HT_ROOT_PASSWORD=
+HT_CARGA_USER=ht_carga
+HT_CARGA_PASSWORD=
+HT_LECTURA_USER=ht_lectura
+HT_LECTURA_PASSWORD=
+HT_PUERTO=3307
+HT_IMAGEN_MYSQL=mysql:8.0.40
+HT_CARGADO_POR=Analista
+# .env del modelo: de ahí se leen solo DB_HOST, DB_PORT, DB_USER, DB_PASSWORD y DB_NAME (solo lectura de Crm_Sistema)
+CRM_SISTEMA_ENV_ARCHIVO=../app_modelo_cartera_a/.env

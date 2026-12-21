@@ -1,0 +1,62 @@
+# Base HT (bd_historico) de Cartera_A · ANALISIS-015 · Equipo · 26-oct-2026
+# MySQL en Docker en la laptop de Analista (J1). Solo escucha en 127.0.0.1 (no se abre a la red).
+# Las claves están en .env (las genera instalar_base_ht.ps1; no se comparten ni se suben a ningún lado).
+name: bd_historico
+
+services:
+  mysql:
+    image: ${HT_IMAGEN_MYSQL:-mysql:8.0.40}
+    container_name: bd_historico-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${HT_ROOT_PASSWORD:?Falta HT_ROOT_PASSWORD en .env (corre instalar_base_ht.ps1)}
+      TZ: America/Lima
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=-05:00
+      - --local-infile=0
+      - --skip-name-resolve
+    ports:
+      - "127.0.0.1:${HT_PUERTO:-3307}:3306"
+    volumes:
+      - bd_historico_datos:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysqladmin ping -h 127.0.0.1 -uroot --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  cargador:
+    build: ./cargador
+    image: bd_historico-cargador:v1
+    profiles: ["carga"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      HT_HOST: mysql
+      HT_PORT: "3306"
+      HT_DB: bd_historico
+      HT_USER: ${HT_CARGA_USER:-ht_carga}
+      HT_PASSWORD: ${HT_CARGA_PASSWORD:?Falta HT_CARGA_PASSWORD en .env (corre instalar_base_ht.ps1)}
+      HT_CARGADO_POR: ${HT_CARGADO_POR:-Analista}
+      CRM_SISTEMA_ENV: /config/crm_sistema.env
+      TZ: America/Lima
+    volumes:
+      - type: bind
+        source: ./salidas
+        target: /salidas
+      # Del .env del modelo solo se leen DB_HOST, DB_PORT, DB_USER, DB_PASSWORD y DB_NAME (usuario de solo lectura de Crm_Sistema)
+      - type: bind
+        source: ${CRM_SISTEMA_ENV_ARCHIVO:-../app_modelo_cartera_a/.env}
+        target: /config/crm_sistema.env
+        read_only: true
+      - type: bind
+        source: ${IVR_CARPETA:-./salidas}
+        target: /datos/ivr
+        read_only: true
+
+volumes:
+  bd_historico_datos:

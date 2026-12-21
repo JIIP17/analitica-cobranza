@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Configuracion local (claves): solo se versionan los .env.example
+.env
+.env.local
+*.env.local
+asesoras_sms.json
+
+# Datos y salidas (nunca al repo)
+*.csv
+*.xlsx
+*.xls
+*.parquet
+*.pkl
+*.joblib
+*.npz
+*.gz
+*.pbix
+datos/
+salida/
+salidas/
+cache/
+logs/
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Salidas locales con datos (nunca al repo)
+*.log
+*.tmp
+_cache_listas/
+Evaluacion por Prioridad.html
+Evaluacion por Rango.html
+datos/
+salidas/
+*_con_DNI.html

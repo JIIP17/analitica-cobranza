@@ -1,0 +1,2 @@
+Aquí va modelo_cartera_a.joblib cuando Analista apruebe el modelo (ANALISIS-010).
+La carpeta se monta en el contenedor solo con -Puntaje modelo; no entra en la imagen.
